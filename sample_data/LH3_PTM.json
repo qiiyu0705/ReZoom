@@ -1,0 +1,217 @@
+{
+    "entryType": "UniProtKB reviewed (Swiss-Prot)",
+    "primaryAccession": "O60568",
+    "features": [
+        {
+            "type": "Signal",
+            "location": {
+                "start": {
+                    "value": 1,
+                    "modifier": "EXACT"
+                },
+                "end": {
+                    "value": 24,
+                    "modifier": "EXACT"
+                }
+            },
+            "description": "",
+            "evidences": [
+                {
+                    "evidenceCode": "ECO:0000255"
+                }
+            ]
+        },
+        {
+            "type": "Chain",
+            "location": {
+                "start": {
+                    "value": 25,
+                    "modifier": "EXACT"
+                },
+                "end": {
+                    "value": 738,
+                    "modifier": "EXACT"
+                }
+            },
+            "description": "Multifunctional procollagen lysine hydroxylase and glycosyltransferase LH3",
+            "featureId": "PRO_0000024686"
+        },
+         {
+            "type": "GT/GGT domain",
+            "location": {
+                "start": {
+                    "value": 33,
+                    "modifier": "EXACT"
+                },
+                "end": {
+                    "value": 277,
+                    "modifier": "EXACT"
+                }
+            },
+            "description": "N-terminal GT/GGT domain(aa 33–277) catalyzes both galactosyl and glucosyl transfer"
+        },
+         {
+            "type": "AC domain",
+            "location": {
+                "start": {
+                    "value": 278,
+                    "modifier": "EXACT"
+                },
+                "end": {
+                    "value": 540,
+                    "modifier": "EXACT"
+                }
+            },
+            "description": "the central AC domain (aa 278–540) mediates non-catalytic substrate recognition"
+        },
+         {
+            "type": "LH domain",
+            "location": {
+                "start": {
+                    "value": 541,
+                    "modifier": "EXACT"
+                },
+                "end": {
+                    "value": 738,
+                    "modifier": "EXACT"
+                }
+            },
+            "description": "C-terminal LH domain (aa 541–738) performs lysyl hydroxylation"
+        },
+        {
+            "type": "Glycosylation",
+            "location": {
+                "start": {
+                    "value": 63,
+                    "modifier": "EXACT"
+                },
+                "end": {
+                    "value": 63,
+                    "modifier": "EXACT"
+                }
+            },
+            "description": "N-linked (GlcNAc...) asparagine",
+            "evidences": [
+                {
+                    "evidenceCode": "ECO:0000269",
+                    "source": "PubMed",
+                    "id": "30089812"
+                },
+                {
+                    "evidenceCode": "ECO:0007744",
+                    "source": "PDB",
+                    "id": "6FXY"
+                }
+            ],
+            "featureId": ""
+        },
+        {
+            "type": "Glycosylation",
+            "location": {
+                "start": {
+                    "value": 548,
+                    "modifier": "EXACT"
+                },
+                "end": {
+                    "value": 548,
+                    "modifier": "EXACT"
+                }
+            },
+            "description": "N-linked (GlcNAc...) asparagine",
+            "evidences": [
+                {
+                    "evidenceCode": "ECO:0000269",
+                    "source": "PubMed",
+                    "id": "30089812"
+                },
+                {
+                    "evidenceCode": "ECO:0007744",
+                    "source": "PDB",
+                    "id": "6FXY"
+                }
+            ],
+            "featureId": ""
+        },
+        {
+            "type": "Disulfide bond",
+            "location": {
+                "start": {
+                    "value": 279,
+                    "modifier": "EXACT"
+                },
+                "end": {
+                    "value": 282,
+                    "modifier": "EXACT"
+                }
+            },
+            "description": "",
+            "evidences": [
+                {
+                    "evidenceCode": "ECO:0000269",
+                    "source": "PubMed",
+                    "id": "30089812"
+                },
+                {
+                    "evidenceCode": "ECO:0007744",
+                    "source": "PDB",
+                    "id": "6FXY"
+                }
+            ]
+        },
+        {
+            "type": "Disulfide bond",
+            "location": {
+                "start": {
+                    "value": 379,
+                    "modifier": "EXACT"
+                },
+                "end": {
+                    "value": 385,
+                    "modifier": "EXACT"
+                }
+            },
+            "description": "",
+            "evidences": [
+                {
+                    "evidenceCode": "ECO:0000269",
+                    "source": "PubMed",
+                    "id": "30089812"
+                },
+                {
+                    "evidenceCode": "ECO:0007744",
+                    "source": "PDB",
+                    "id": "6FXY"
+                }
+            ]
+        },
+        {
+            "type": "Disulfide bond",
+            "location": {
+                "start": {
+                    "value": 563,
+                    "modifier": "EXACT"
+                },
+                "end": {
+                    "value": 698,
+                    "modifier": "EXACT"
+                }
+            },
+            "description": "",
+            "evidences": [
+                {
+                    "evidenceCode": "ECO:0000269",
+                    "source": "PubMed",
+                    "id": "30089812"
+                },
+                {
+                    "evidenceCode": "ECO:0007744",
+                    "source": "PDB",
+                    "id": "6FXY"
+                }
+            ]
+        }
+    ],
+    "extraAttributes": {
+        "uniParcId": "UPI0000046664"
+    }
+}

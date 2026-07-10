@@ -1,0 +1,27 @@
+# ===== 依赖 =====
+node_modules/
+
+# ===== 开发备份（私人工作产物，不进仓库） =====
+_backups/
+
+# ===== 第三方基准数据集（BALiBASE 有专门许可，不随仓库再分发；仅保留你自己的评测脚本 benchmark/） =====
+BALiBASE/
+BALiBASE_R1-5.tar.gz
+BALiBASE_R10.tar.gz
+BALiBASE_R10_bali_score.tar.gz
+
+# ===== benchmark/ 下生成的评测结果（可由脚本复现，不进仓库） =====
+benchmark/output/
+benchmark/__pycache__/
+
+# ===== 构建产物 / 旧副本 / 死文件 =====
+build/ReZoom - 副本.html
+build/ReZoom - 副本.txt
+build/ReZoom.txt
+css/styles.css
+
+# ===== 系统 / 临时文件 =====
+nul
+.DS_Store
+Thumbs.db
+*.log
