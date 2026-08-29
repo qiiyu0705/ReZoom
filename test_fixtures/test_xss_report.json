@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "exportedAt": "2026-07-07T00:00:00.000Z",
+  "proteins": [
+    {
+      "accession": "rep'ort_acc",
+      "name": "Report <img src=x onerror=alert('XSS-4-name')> Name",
+      "sequence": "MKVLWAALLVTVERK",
+      "features": [
+        {
+          "type": "Domain <svg onload=alert('XSS-4-type')>",
+          "start": 1,
+          "end": 15,
+          "description": "desc <img src=x onerror=alert('XSS-4-desc')> \"quoted\" & <b>bold</b>",
+          "manual": false
+        }
+      ],
+      "isWorkingSeq": false,
+      "parentAccession": null
+    }
+  ],
+  "alignmentData": {},
+  "sequenceAlignment": {},
+  "alignmentState": "none",
+  "aaColoringEnabled": true,
+  "conservationColoring": false,
+  "conservationMode": "match",
+  "plddtEnabled": false,
+  "pdbEnabled": false,
+  "hiddenRanges": {}
+}

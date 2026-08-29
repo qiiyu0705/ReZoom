@@ -1,0 +1,1836 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<script>document.documentElement.classList.add('no-transitions');</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>璃朱 ReZoom</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600&family=Outfit:wght@200;300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+
+<style>:root {
+    --bg: #0b0d13;
+    --bg2: #10131c;
+    --card: #151926;
+    --card2: #1a1f30;
+    --border: #252a3e;
+    --border2: #2f3550;
+    --fg: #e4e7f0;
+    --fg2: #a0a8c4;
+    --muted: #5e6580;
+    --accent: #00d4aa;
+    --accent2: #00f0c6;
+    --danger: #ef4444;
+    --warn: #f59e0b;
+    /* clone.js 用 var(--ok,#4caf50) 但 --ok 此前从未定义，永远落到 fallback；
+       补上并改用与 --danger/--warn 同一套色板（Tailwind 绿） */
+    --ok: #22c55e;
+    /* 派生辅助变量（深层主题色） */
+    --glow-accent: rgba(0,212,170,0.04);
+    --glow-blue: rgba(59,130,246,0.03);
+    --accent-bg-subtle: rgba(0,212,170,0.02);
+    --accent-bg-subtle-hover: rgba(0,212,170,0.06);
+    --accent-bg-light: rgba(0,212,170,0.12);
+    --accent-bg-medium: rgba(0,212,170,0.15);
+    --accent-bg-medium-hover: rgba(0,212,170,0.25);
+    --accent-bg-intense: rgba(0,212,170,0.20);
+    --accent-border-light: rgba(0,212,170,0.30);
+    --glass-card: rgba(21,25,38,0.92);
+    --glass-card-96: rgba(21,25,38,0.96);
+    --glass-card-97: rgba(21,25,38,0.97);
+    --glass-card-85: rgba(21,25,38,0.85);
+    --glass-card-70: rgba(21,25,38,0.70);
+    --shadow-md: rgba(0,0,0,0.30);
+    --shadow-lg: rgba(0,0,0,0.40);
+    --shadow-xl: rgba(0,0,0,0.50);
+    --shadow-2xl: rgba(0,0,0,0.60);
+    --divider-white: rgba(255,255,255,0.03);
+    --hover-white: rgba(255,255,255,0.06);
+    --danger-border: rgba(239,68,68,0.30);
+    --overlay-bg: rgba(0,0,0,0.60);
+    --card-bg-60: rgba(21,25,38,0.60);
+    --card-bg-50: rgba(21,25,38,0.50);
+    --no-ref-bg: rgba(74,77,94,0.20);
+    /* 标签槽药丸（gutter pill）：底色与文字色成对定义，深色主题深底浅字 */
+    --pill-bg: #151926;
+    --pill-fg: #e4e7f0;
+}
+[data-theme="light"] {
+    --bg: #f5f6fa;
+    --bg2: #eef0f5;
+    --card: #ffffff;
+    --card2: #e4e7ee;
+    --border: #d0d4e0;
+    --border2: #b8bdd0;
+    --fg: #1a1d2a;
+    --fg2: #555a70;
+    --muted: #8a90a8;
+    --accent: #1a5bbf;
+    --accent2: #2569d0;
+    --danger: #dc2626;
+    --warn: #d97706;
+    --ok: #16a34a;
+    --glow-accent: rgba(26,91,191,0.04);
+    --glow-blue: rgba(59,130,246,0.03);
+    --accent-bg-subtle: rgba(26,91,191,0.02);
+    --accent-bg-subtle-hover: rgba(26,91,191,0.05);
+    --accent-bg-light: rgba(26,91,191,0.10);
+    --accent-bg-medium: rgba(26,91,191,0.12);
+    --accent-bg-medium-hover: rgba(26,91,191,0.20);
+    --accent-bg-intense: rgba(26,91,191,0.15);
+    --accent-border-light: rgba(26,91,191,0.25);
+    --glass-card: rgba(255,255,255,0.92);
+    --glass-card-96: rgba(255,255,255,0.96);
+    --glass-card-97: rgba(255,255,255,0.97);
+    --glass-card-85: rgba(255,255,255,0.85);
+    --glass-card-70: rgba(255,255,255,0.70);
+    --shadow-md: rgba(0,0,0,0.08);
+    --shadow-lg: rgba(0,0,0,0.10);
+    --shadow-xl: rgba(0,0,0,0.12);
+    --shadow-2xl: rgba(0,0,0,0.15);
+    --divider-white: rgba(0,0,0,0.05);
+    --hover-white: rgba(0,0,0,0.04);
+    --danger-border: rgba(220,38,38,0.30);
+    --overlay-bg: rgba(0,0,0,0.30);
+    --card-bg-60: rgba(238,240,245,0.85);
+    --card-bg-50: rgba(238,240,245,0.75);
+    --no-ref-bg: rgba(180,185,200,0.25);
+    /* 浅色主题下翻转为浅底深字；用浅灰而非纯白，保证在 --bg2 背景上仍有边界 */
+    --pill-bg: #e4e7ee;
+    --pill-fg: #1a1d2a;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{
+    font-family:'Outfit',sans-serif;
+    background:var(--bg);color:var(--fg);
+    display:flex;flex-direction:column;
+    background-image:
+        radial-gradient(ellipse at 15% 30%,var(--glow-accent) 0%,transparent 50%),
+        radial-gradient(ellipse at 85% 70%,var(--glow-blue) 0%,transparent 50%);
+}
+#toolbar{
+    display:flex;align-items:center;gap:12px;
+    padding:0 20px;height:56px;min-height:56px;
+    background:var(--card);border-bottom:1px solid var(--border);z-index:100;
+    overflow-x:auto;overflow-y:hidden;flex-shrink:0;scrollbar-width:thin;
+}
+#toolbar::-webkit-scrollbar{height:3px}
+#toolbar::-webkit-scrollbar-track{background:transparent}
+#toolbar::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+#toolbar .logo{font-weight:800;font-size:20px;letter-spacing:-0.5px;color:var(--accent);margin-right:8px;white-space:nowrap}
+#toolbar .logo span{color:var(--fg2);font-weight:400;font-size:16px}
+.tb-sep{width:1px;height:26px;background:var(--border);flex-shrink:0}
+.tb-group{display:flex;align-items:center;gap:6px}
+
+.tb-btn{
+    display:flex;align-items:center;justify-content:center;gap:7px;
+    padding:7px 14px;border-radius:7px;border:1px solid var(--border);
+    background:var(--card2);color:var(--fg2);cursor:pointer;
+    font-family:'Outfit',sans-serif;font-size:14px;font-weight:500;
+    transition:all .15s;white-space:nowrap;flex-shrink:0;
+}
+.tb-btn:hover{background:var(--border);color:var(--fg);border-color:var(--border2)}
+.tb-btn.active{background:var(--accent-bg-light);color:var(--accent);border-color:var(--accent-border-light)}
+.tb-btn i{font-size:14px}
+.tb-spacer{flex:1}
+
+#main{display:flex;flex:1;overflow:hidden;position:relative}
+
+#canvas-wrap{flex:1;display:flex;flex-direction:column;overflow:hidden;position:relative;background:var(--bg2)}
+#drop-overlay{
+    position:absolute;inset:0;z-index:999;
+    display:none;align-items:center;justify-content:center;
+    background:var(--overlay-bg);backdrop-filter:blur(6px);
+    border:3px dashed var(--accent);border-radius:12px;margin:10px;
+    pointer-events:none;transition:none;
+}
+#drop-overlay.show{display:flex}
+#drop-overlay .drop-inner{
+    text-align:center;color:var(--fg);
+}
+#drop-overlay .drop-inner i{font-size:56px;color:var(--accent);display:block;margin-bottom:16px}
+#drop-overlay .drop-inner p{font-size:18px;font-weight:600;color:var(--fg)}
+#drop-overlay .drop-inner small{font-size:14px;color:var(--fg2)}
+/* 画布拖入高亮 */
+#canvas-wrap.canvas-drag-over{border:3px dashed var(--accent);border-radius:12px;margin:10px}
+/* 回形针小按钮 */
+#file-attach-btn{
+    cursor:pointer;color:var(--muted);font-size:15px;padding:2px 6px;border-radius:4px;transition:all .15s;
+}
+#file-attach-btn:hover{color:var(--accent);background:var(--accent-bg-subtle)}
+#file-input{display:none}
+
+#canvas-container{flex:1;position:relative;overflow:hidden;cursor:grab}
+#canvas-container.grabbing{cursor:grabbing}
+#main-canvas{position:absolute;top:0;left:0;image-rendering:auto}
+
+#pos-indicator{
+    position:absolute;bottom:14px;left:14px;
+    padding:6px 14px;border-radius:8px;
+    background:var(--glass-card);border:1px solid var(--border);
+    font-family:'JetBrains Mono',monospace;font-size:13px;
+    color:var(--fg2);pointer-events:none;z-index:10;backdrop-filter:blur(8px);
+}
+#pos-indicator span{color:var(--accent);font-weight:600}
+
+.detail-row{margin-bottom:14px}
+.detail-label{font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);font-weight:600;margin-bottom:4px}
+.detail-value{font-size:14px;color:var(--fg);line-height:1.6;word-break:break-word}
+.detail-value.mono{font-family:'JetBrains Mono',monospace;font-size:13px}
+.detail-badge{display:inline-block;padding:3px 10px;border-radius:5px;font-size:12px;font-weight:600}
+
+#tooltip{
+    position:fixed;z-index:9999;padding:10px 14px;border-radius:8px;
+    background:var(--glass-card-96);border:1px solid var(--border2);
+    backdrop-filter:blur(12px);pointer-events:none;opacity:0;transition:opacity .12s;
+    max-width:340px;font-size:13px;color:var(--fg);line-height:1.7;
+    box-shadow:0 8px 32px var(--shadow-lg);
+}
+#tooltip.visible{opacity:1}
+#tooltip .tt-type{font-weight:700;font-size:14px;margin-bottom:2px}
+#tooltip .tt-pos{color:var(--accent);font-family:'JetBrains Mono',monospace;font-size:12px}
+#tooltip .tt-desc{color:var(--fg2);font-size:12px}
+
+#modal-overlay{
+    position:fixed;inset:0;z-index:1000;
+    background:var(--overlay-bg);backdrop-filter:blur(4px);
+    display:none;align-items:center;justify-content:center;
+}
+#modal-overlay.open{display:flex}
+#modal-box{
+    background:var(--card);border:1px solid var(--border2);
+    border-radius:14px;padding:28px;max-width:80vw;max-height:80vh;
+    overflow:auto;box-shadow:0 20px 60px var(--shadow-xl);position:relative;
+}
+#modal-box.wide{width:480px;max-width:90vw}
+#modal-box h2{font-size:20px;font-weight:700;margin-bottom:18px}
+#modal-close{position:absolute;top:18px;right:18px;background:none;border:none;color:var(--muted);cursor:pointer;font-size:20px}
+#modal-close:hover{color:var(--fg)}
+#sim-matrix{border-collapse:collapse}
+#sim-matrix th,#sim-matrix td{padding:10px 16px;text-align:center;font-size:13px;border:1px solid var(--border)}
+#sim-matrix th{background:var(--card2);color:var(--fg2);font-weight:600;position:sticky}
+#sim-matrix th.corner{background:transparent;border:none}
+#sim-matrix td{font-family:'JetBrains Mono',monospace;font-size:13px}
+
+#empty-state{
+    position:absolute;inset:0;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;color:var(--muted);gap:14px;pointer-events:none;
+}
+#empty-state i{font-size:52px;opacity:0.3}
+#empty-state p{font-size:16px}
+#empty-state.hidden{display:none}
+
+#add-feature-form{margin-top:10px;display:none}
+#add-feature-form.show{display:block}
+#add-feature-form input,#add-feature-form select,#add-feature-form textarea{
+    width:100%;padding:8px 10px;margin:4px 0 10px;
+    background:var(--bg2);border:1px solid var(--border2);border-radius:6px;
+    color:var(--fg);font-family:'Outfit',sans-serif;font-size:13px;
+}
+#add-feature-form textarea{resize:vertical;min-height:50px}
+#add-feature-form button{
+    padding:8px 16px;border-radius:6px;border:1px solid var(--accent);
+    background:var(--accent-bg-medium);color:var(--accent);cursor:pointer;
+    font-family:'Outfit',sans-serif;font-size:13px;font-weight:600;
+}
+#add-feature-form button:hover{background:var(--accent-bg-medium-hover)}
+.form-row{display:flex;gap:8px}
+.form-row>div{flex:1}
+
+#alignment-panel{
+    display:none;position:fixed;top:60px;right:20px;width:240px;
+    background:var(--card);border:1px solid var(--border2);border-radius:8px;
+    box-shadow:0 4px 20px var(--shadow-md);z-index:1000;
+}
+
+::-webkit-scrollbar{width:7px;height:7px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--muted)}
+
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ====== Toast 提示 ======
+   边框色原先在 JS 里拼 `${colors[type]}44`：success 用的是 'var(--accent)'，而 var() 的返回值
+   不能直接接 alpha 后缀 → 整条 border 声明非法被浏览器丢弃，success 态没有边框；warn/error 是
+   hex 拼接（#f59e0b44）合法，于是三种 toast 外观不一致。现改为 class + 变量驱动，并跟随主题。
+   专用 keyframes：通用 fadeIn 的 transform 会覆盖 toast 的 translateX(-50%) 居中，
+   导致弹出瞬间横向跳位，故单独定义保留 X 居中的动画。 */
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+#toast-msg{border:1px solid var(--toast-border);border-left:3px solid var(--toast-accent);animation:toastIn .2s ease}
+.toast-success{--toast-border:rgba(0,212,170,.27);--toast-accent:#00d4aa}
+.toast-warn{--toast-border:rgba(245,158,11,.27);--toast-accent:#f59e0b}
+.toast-error{--toast-border:rgba(239,68,68,.27);--toast-accent:#ef4444}
+[data-theme="light"] .toast-success{--toast-border:rgba(26,91,191,.27);--toast-accent:#1a5bbf}
+[data-theme="light"] .toast-warn{--toast-border:rgba(217,119,6,.27);--toast-accent:#d97706}
+[data-theme="light"] .toast-error{--toast-border:rgba(220,38,38,.27);--toast-accent:#dc2626}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+.no-transitions *,.no-transitions *::before,.no-transitions *::after{transition:none!important}
+
+/* ====== 下拉菜单样式 ====== */
+.tb-dropdown{position:relative;display:inline-block}
+.tb-dropdown-content{display:none;min-width:150px;background:var(--glass-card-97);border:1px solid var(--border2);border-radius:8px;padding:4px;z-index:9999;box-shadow:0 8px 32px var(--shadow-xl);animation:fadeIn .15s ease}
+.tb-dropdown-content.open{display:block}
+.tb-dropdown-content a{display:block;padding:8px 14px;color:var(--fg2);text-decoration:none;font-size:13px;border-radius:6px;cursor:pointer;transition:background .1s;white-space:nowrap}
+.tb-dropdown-content a:hover{background:var(--hover-white);color:var(--fg)}
+.tb-dropdown-content a i{margin-right:8px;width:16px;text-align:center}
+.tb-dropbtn{cursor:pointer;user-select:none}
+.tb-dropbtn:after{content:' ▾';font-size:10px;opacity:.6}
+.tb-primary{background:var(--accent-bg-light)!important;border-color:var(--accent-border-light)!important;color:var(--accent)!important;font-weight:600}
+.tb-primary:hover{background:var(--accent-bg-intense)!important}
+
+/* ====== UniProt搜索栏 ====== */
+.tb-uniprot-search{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.tb-uniprot-search input:focus{border-color:var(--accent)!important}
+
+/* ====== 底部图例 ====== */
+.sb-legend{border-top:1px solid var(--border);padding:12px 18px;background:var(--card);margin-top:auto}
+.sb-legend .legend-grid{display:grid;grid-template-columns:1fr 1fr;gap:3px 6px}
+.sb-legend .legend-item{font-size:12px;color:var(--fg2);display:flex;align-items:center;gap:6px}
+.sb-legend .legend-swatch{width:14px;height:10px;border-radius:2px;flex-shrink:0}
+.sb-legend .legend-swatch.point{width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:10px solid currentColor;border-radius:0}
+.sb-legend .legend-swatch.diamond{width:8px;height:8px;background:currentColor;transform:rotate(45deg);border-radius:1px;flex-shrink:0;margin:1px}
+
+/* ====== 新侧边栏布局 ====== */
+#sidebar{width:280px;min-width:280px;background:var(--card);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;transition:width 0.25s ease,min-width 0.25s ease;flex-shrink:0}
+
+/* ===== 侧栏拖拽变宽手柄 (#21) ===== */
+/* 手柄样式统一为「滚动条」同款：常驻细圆条（var(--border2)），命中区加宽到 10px 易抓 */
+.resize-handle{position:absolute;top:0;bottom:0;width:14px;cursor:col-resize;z-index:160;background:transparent;touch-action:none;transition:background .15s;pointer-events:auto}
+.resize-handle::after{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:3px;height:50px;border-radius:3px;background:var(--border2);opacity:.55;transition:opacity .15s,background .15s,width .15s}
+.resize-handle:hover,.resize-handle.active{background:var(--accent-bg-subtle)}
+.resize-handle:hover::after,.resize-handle.active::after{opacity:1;background:var(--accent);width:4px}
+.resize-handle-left{left:280px}
+.resize-handle-right{right:0;top:60px}
+/* 拖拽中禁用过渡，避免跟手延迟（否则 0.25s 动画让宽度追不上鼠标） */
+#sidebar.resizing,#ai-panel.resizing{transition:none !important}
+#sidebar.collapsed{width:0;min-width:0;border-right:none;overflow:hidden}
+#sidebar-header{height:40px;min-height:40px;flex-shrink:0;display:flex;align-items:center;padding:0 8px;border-bottom:1px solid var(--border);cursor:pointer;gap:6px;font-size:13px;color:var(--fg2);transition:background 0.1s;white-space:nowrap}
+#sidebar.collapsed #sidebar-header > *{opacity:0;pointer-events:none}
+#sidebar-header:hover{background:var(--hover-white)}
+#sidebar-title{font-weight:600;color:var(--fg);font-size:13px}
+#sidebar-toggle-icon{font-size:12px;color:var(--muted);width:16px;text-align:center;transition:transform 0.2s}
+
+/* 折叠动画 - grid trick */
+#seq-list-wrap{display:grid;grid-template-rows:0fr;transition:grid-template-rows 0.3s ease;overflow:hidden;border-bottom:1px solid var(--border);max-height:0}
+#seq-list-wrap.expanded{grid-template-rows:1fr;max-height:35%}
+#seq-list-wrap>.seq-list-inner{overflow:hidden;min-height:0}
+#file-list{overflow-y:auto;max-height:100%}
+.file-item{display:flex;align-items:center;gap:10px;padding:10px 18px;font-size:13px;color:var(--fg2);border-bottom:1px solid var(--divider-white);cursor:default}
+.file-item i{color:var(--muted);font-size:13px}
+.file-item .fname{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:'JetBrains Mono',monospace;font-size:12px}
+.file-item .fremove{color:var(--muted);cursor:pointer;opacity:0;transition:.15s;font-size:14px}
+.file-item:hover .fremove{opacity:1}
+.file-item .fremove:hover{color:var(--danger)}
+
+/* 底部 tab */
+#sidebar-bottom{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+#sidebar-tabs{height:36px;min-height:36px;flex-shrink:0;display:flex;align-items:stretch;border-bottom:1px solid var(--border);background:var(--bg2)}
+.sbtab{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;cursor:pointer;font-size:12px;font-weight:600;color:var(--muted);border-bottom:2px solid transparent;transition:all 0.15s}
+.sbtab:hover{color:var(--fg2);background:var(--hover-white)}
+.sbtab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.sbtab i{font-size:12px}
+
+/* 特征/克隆面板 */
+#feature-panel,.sbtab-content{flex:1;overflow-y:auto;padding:14px;display:none}
+#feature-panel.active,.sbtab-content.active{display:block}
+#clone-panel{flex:1;overflow-y:auto;padding:14px;display:none}
+#clone-panel.active{display:block}
+
+/* ====== AI 助手面板（右侧） ====== */
+#ai-panel{width:0;overflow:hidden;background:var(--card);border-left:1px solid var(--border);transition:width 0.25s ease;display:flex;flex-direction:column;flex-shrink:0}
+#ai-panel.open{width:300px;min-width:300px}
+#ai-header{height:50px;min-height:50px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:1px solid var(--border);font-weight:700;font-size:15px;color:var(--fg)}
+#ai-close-btn{background:none;border:none;color:var(--muted);cursor:pointer;font-size:20px;padding:4px;border-radius:4px}
+#ai-close-btn:hover{color:var(--fg);background:var(--hover-white)}
+#ai-messages{flex:1;overflow-y:auto;overflow-x:hidden;padding:14px;display:flex;flex-direction:column;gap:12px;min-width:0;width:100%;scrollbar-gutter:stable}
+#ai-input-area{flex-shrink:0;display:flex;gap:8px;padding:12px;border-top:1px solid var(--border);min-width:0;width:100%}
+#ai-input{flex:1;padding:10px 14px;background:var(--bg2);border:1px solid var(--border2);border-radius:8px;color:var(--fg);font-family:'Outfit',sans-serif;font-size:13px;resize:none;outline:none;line-height:1.5}
+#ai-input:focus{border-color:var(--accent)}
+#ai-send-btn{width:40px;height:40px;border-radius:8px;border:none;background:var(--accent);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;transition:opacity 0.15s}
+#ai-send-btn:hover{opacity:0.85}
+#ai-send-btn:disabled{opacity:0.4;cursor:not-allowed}
+#ai-presets{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:0 12px 8px;}
+#ai-presets .ai-preset-label{font-size:11px;color:var(--muted);white-space:nowrap;}
+.ai-preset-chip{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;padding:4px 10px;background:var(--bg2);border:1px solid var(--border2);border-radius:14px;color:var(--fg);font-family:'Outfit',sans-serif;font-size:12px;cursor:pointer;transition:all 0.15s;white-space:nowrap;}
+.ai-preset-chip:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-bg-subtle);}
+.ai-preset-chip i{font-size:11px;}
+
+/* AI 消息气泡 */
+.ai-msg{display:flex;gap:8px;align-items:flex-start;animation:fadeIn 0.2s ease;padding-right:10px;min-width:0}
+.ai-msg-icon{width:28px;height:28px;border-radius:50%;background:var(--accent-bg-light);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.ai-msg.user .ai-msg-icon{background:var(--card2);color:var(--fg2)}
+/* min-width:0 + overflow-wrap 必须保留：气泡是 flex item，默认 min-width:auto 不可收缩，
+   工具块里的长函数签名（无空格）会把气泡撑破 .ai-msg 的 content box，
+   导致 padding-right 失效、气泡贴到滚动条并被 #ai-messages 的 overflow-x:hidden 裁掉。 */
+.ai-msg-bubble{padding:10px 14px;border-radius:8px;background:var(--bg2);border:1px solid var(--border);font-size:13px;color:var(--fg);line-height:1.6;max-width:100%;min-width:0;flex:0 1 auto;overflow-wrap:anywhere;word-break:break-word}
+.ai-msg.user .ai-msg-bubble{background:var(--accent-bg-subtle);border-color:var(--accent-border-light)}
+.ai-msg-bubble p{margin:0}
+.ai-ungrounded{background:rgba(224,138,0,.16);border-bottom:1px dotted #d98a00;color:#d98a00;cursor:help;padding:0 2px;border-radius:3px;font-family:var(--font-mono);}
+.ai-grounding-note{font-size:12px;color:var(--muted);margin-top:8px;padding:6px 10px;border:0.5px solid var(--border);border-left:3px solid var(--accent);border-radius:6px;background:var(--card2);line-height:1.5;}
+.ai-grounding-note .ai-grounding-warn{color:var(--warn,#d98a00);}
+.ai-plan-card{margin-top:6px;padding:10px 12px;border:0.5px solid var(--border);border-left:3px solid var(--accent);border-radius:6px;background:var(--card2);font-size:13px;line-height:1.6;}
+.ai-plan-card .ai-plan-head{display:flex;align-items:center;gap:6px;font-weight:600;color:var(--accent);margin-bottom:6px;font-size:12px;text-transform:uppercase;letter-spacing:0.4px;}
+.ai-plan-card .ai-plan-body p{margin:0;}
+.ai-plan-actions{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;}
+.ai-plan-actions button{display:inline-flex;align-items:center;gap:6px;padding:6px 16px;border-radius:6px;cursor:pointer;font-size:12px;font-family:'Outfit',sans-serif;transition:all 0.15s;border:1px solid var(--border2);background:var(--card);color:var(--fg);}
+.ai-plan-actions .ai-plan-confirm{border-color:var(--accent);background:var(--accent);color:#fff;font-weight:600;}
+.ai-plan-actions .ai-plan-confirm:hover{filter:brightness(1.1);}
+.ai-plan-actions .ai-plan-cancel:hover{border-color:var(--danger);color:var(--danger);}
+.ai-plan-auto-note{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;color:var(--muted);}
+.ai-reasoning-block{margin:6px 0;border:0.5px solid var(--border);border-radius:6px;background:var(--card2);font-size:12px;line-height:1.6;overflow:hidden;}
+.ai-reasoning-block summary{display:flex;align-items:center;gap:6px;padding:6px 10px;cursor:pointer;color:var(--muted);font-size:12px;user-select:none;list-style:none;}
+.ai-reasoning-block summary::-webkit-details-marker{display:none;}
+.ai-reasoning-block summary .fas{color:var(--accent);}
+.ai-reasoning-block[open] summary{border-bottom:0.5px solid var(--border);}
+.ai-reasoning-body{padding:6px 10px;color:var(--fg2);white-space:pre-wrap;word-break:break-word;max-height:220px;overflow-y:auto;}
+.ai-msg-footer{display:flex;justify-content:flex-end;gap:4px;margin-top:6px;opacity:0;transition:opacity 0.2s}
+.ai-msg:hover .ai-msg-footer{opacity:1}
+.ai-msg-footer button{background:none;border:none;color:var(--muted);cursor:pointer;font-size:12px;padding:2px 6px;border-radius:4px;transition:all 0.15s}
+.ai-msg-footer button:hover{background:var(--hover-white);color:var(--fg)}
+
+/* AI 停止按钮（气泡内） */
+.ai-stop-inline{display:flex;justify-content:center;margin-top:8px}
+.ai-stop-inline button{display:inline-flex;align-items:center;gap:6px;padding:6px 16px;border-radius:6px;border:1px solid var(--danger-border);background:var(--card);color:var(--danger);cursor:pointer;font-size:12px;font-family:'Outfit',sans-serif;transition:all 0.15s}
+.ai-stop-inline button:hover{background:var(--danger);color:#fff;border-color:var(--danger)}
+.ai-welcome{opacity:0.6}
+.ai-welcome .ai-msg-icon{background:var(--hover-white);color:var(--muted)}
+
+/* AI 浮动按钮 */
+#ai-toggle-btn{position:absolute;top:12px;right:12px;width:38px;height:38px;border-radius:50%;border:none;background:var(--accent);color:#fff;cursor:pointer;z-index:50;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 2px 12px var(--shadow-md);transition:transform 0.2s}
+#ai-toggle-btn:hover{transform:scale(1.1)}
+
+/* 外置侧边栏折叠/展开按钮：始终可见的圆形浮标，风格对齐右侧 AI 助手按钮（#ai-toggle-btn）。
+   展开态浮在侧栏右缘之外（主画布左缘），收起态贴在画布左上角，均不遮挡拖拽手柄与内容。 */
+#sidebar-expand-btn{display:flex;position:absolute;top:12px;left:8px;width:32px;height:32px;border-radius:50%;border:1px solid var(--accent-border-light);background:var(--accent);color:#fff;cursor:pointer;z-index:60;align-items:center;justify-content:center;font-size:14px;box-shadow:0 2px 12px var(--shadow-md);transition:transform 0.15s ease;pointer-events:auto}
+#sidebar-expand-btn:hover{transform:scale(1.1)}
+
+/* 序列拖拽 */
+.drag-protein.dragging{opacity:0.4}
+.drag-protein.drag-over{background:var(--accent-bg-light) !important;border-top:2px solid var(--accent) !important}
+
+</style>
+</head>
+<body>
+
+<div id="toolbar">
+    <div class="logo">璃朱 ReZoom <span data-i18n="toolbar.subtitle">蛋白质特征可视化工具</span></div>
+    <div class="tb-sep"></div>
+    <div class="tb-dropdown">
+        <button class="tb-btn tb-dropbtn" onclick="toggleDD(event,this)"><i class="fas fa-cube"></i> <span data-i18n="toolbar.structure">结构</span></button>
+        <div class="tb-dropdown-content">
+            <a onclick="togglePLDDT()" id="btn-plddt-dd"><i class="fas fa-chart-line"></i> <span data-i18n="toolbar.plddt">pLDDT 置信度</span></a>
+            <a onclick="togglePDB()" id="btn-pdb-dd"><i class="fas fa-cube"></i> <span data-i18n="toolbar.pdb">PDB 结构覆盖</span></a>
+        </div>
+    </div>
+    <div class="tb-sep"></div>
+    <div class="tb-dropdown">
+        <button class="tb-btn tb-dropbtn" onclick="toggleDD(event,this)"><i class="fas fa-palette"></i> <span data-i18n="toolbar.color">着色</span></button>
+        <div class="tb-dropdown-content">
+            <a onclick="toggleAAColoring()"><i class="fas fa-palette"></i> <span data-i18n="toolbar.aaColor">氨基酸着色</span></a>
+            <a onclick="toggleConservationColoring()" id="btn-conservation-dd" style="display:none"><i class="fas fa-check-double"></i> <span data-i18n="toolbar.conservColor">保守性着色</span></a>
+            <div style="border-top:1px solid var(--border);margin:4px 0"></div>
+            <a onclick="toggleConservationMode()" id="btn-conservation-mode" style="font-size:12px"><i class="fas fa-chart-simple"></i> <span data-i18n="toolbar.colorMode">着色: 一致度</span></a>
+        </div>
+    </div>
+    <div class="tb-sep"></div>
+    <div class="tb-dropdown">
+        <button class="tb-btn tb-dropbtn tb-primary" onclick="toggleDD(event,this)"><i class="fas fa-play"></i> <span data-i18n="toolbar.align">对齐</span></button>
+        <div class="tb-dropdown-content">
+            <a onclick="autoAlignSequences()" style="font-weight:600;color:var(--accent)"><i class="fas fa-play"></i> <span data-i18n="toolbar.autoAlign">自动对齐</span></a>
+            <a onclick="mafftAlignUI()" style="font-size:12px"><i class="fas fa-globe"></i> <span data-i18n="toolbar.mafftAlign">MAFFT 高质量比对</span></a>
+            <div style="border-top:1px solid var(--border);margin:4px 0"></div>
+            <a onclick="resetAlignment()"><i class="fas fa-undo"></i> <span data-i18n="toolbar.resetAlign">重置对齐</span></a>
+        </div>
+    </div>
+    <div class="tb-sep"></div>
+    <div class="tb-dropdown">
+        <button class="tb-btn tb-dropbtn" onclick="toggleDD(event,this)"><i class="fas fa-chart-bar"></i> <span data-i18n="toolbar.analysis">分析</span></button>
+        <div class="tb-dropdown-content">
+            <a onclick="showDiffTable()"><i class="fas fa-table"></i> <span data-i18n="toolbar.diffList">差异列表</span></a>
+            <a onclick="showSimilarityModal()" id="btn-similarity-dd" style="display:none"><i class="fas fa-th"></i> <span data-i18n="toolbar.simMatrix">相似性矩阵</span></a>
+            <a onclick="showAlignmentReport()"><i class="fas fa-clipboard-check"></i> <span data-i18n="toolbar.alignReport">比对报告</span></a>
+            <div style="border-top:1px solid var(--border);margin:4px 0"></div>
+            <a onclick="alignSelectedRegion()"><i class="fas fa-crosshairs"></i> <span data-i18n="toolbar.localAlign">局部比对</span></a>
+            <a onclick="runManualBlast()"><i class="fas fa-dna"></i> <span data-i18n="toolbar.blast">BLAST 搜索</span></a>
+        </div>
+    </div>
+    <div class="tb-sep"></div>
+    <div class="tb-dropdown">
+        <button class="tb-btn tb-dropbtn" onclick="toggleDD(event,this)"><i class="fas fa-tags"></i> <span data-i18n="toolbar.features">特征</span></button>
+        <div class="tb-dropdown-content">
+            <a onclick="openFeaturePanel('filter')"><i class="fas fa-filter"></i> <span data-i18n="toolbar.featFilter">特征筛选</span></a>
+            <a onclick="openFeaturePanel('stats')"><i class="fas fa-chart-simple"></i> <span data-i18n="toolbar.featStats">特征统计</span></a>
+            <a onclick="openFeaturePanel('add')"><i class="fas fa-plus-circle"></i> <span data-i18n="toolbar.featAdd">添加特征</span></a>
+            <a onclick="showFeatureTypeDialog()"><i class="fas fa-eye"></i> <span data-i18n="toolbar.featTypeVis">特征展示</span></a>
+            <div style="border-top:1px solid var(--border);margin:4px 0"></div>
+            <a onclick="showHideRegionDialog()"><i class="fas fa-eye-slash"></i> <span data-i18n="toolbar.hideRegionByName">隐藏区域</span></a>
+            <div style="border-top:1px solid var(--border);margin:4px 0"></div>
+            <a onclick="saveManualFeatures()"><i class="fas fa-floppy-disk"></i> <span data-i18n="toolbar.featSave">保存特征</span></a>
+            <div style="border-top:1px solid var(--border);margin:4px 0"></div>
+            <a onclick="showAllRegions()"><i class="fas fa-eye"></i> <span data-i18n="toolbar.showAll">展开所有</span></a>
+        </div>
+    </div>
+    <div class="tb-sep"></div>
+    <div class="tb-dropdown">
+        <button class="tb-btn tb-dropbtn" onclick="toggleDD(event,this)"><i class="fas fa-download"></i> <span data-i18n="toolbar.export">导出</span></button>
+        <div class="tb-dropdown-content">
+            <a onclick="exportPNGDialog()"><i class="fas fa-camera"></i> <span data-i18n="toolbar.exportPNG">导出图片</span></a>
+            <div style="padding:6px 14px;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--border);">
+                <span data-i18n="toolbar.exportScale">DPI:</span>
+                <input id="export-scale" type="number" min="1" max="6" step="0.5" value="3" style="width:40px;padding:2px 4px;font-size:11px;background:var(--bg2);border:1px solid var(--border);border-radius:4px;color:var(--fg);text-align:center;">
+                <span>×</span>
+            </div>
+            <a onclick="exportAlignedFASTA()"><i class="fas fa-dna"></i> <span data-i18n="toolbar.exportFASTA">导出对齐FASTA</span></a>
+            <a onclick="exportSnapshot()"><i class="fas fa-floppy-disk"></i> <span data-i18n="toolbar.snapshotSave">保存快照</span></a>
+            <a onclick="exportReport()"><i class="fas fa-file-lines"></i> <span data-i18n="toolbar.exportReport">导出报告</span></a>
+        </div>
+    </div>
+    <div class="tb-sep"></div>
+    <div class="tb-dropdown">
+        <button class="tb-btn tb-dropbtn" onclick="toggleDD(event,this)" id="btn-settings-trigger"><i class="fas fa-gear"></i> <span data-i18n="toolbar.settings">设置</span></button>
+        <div class="tb-dropdown-content">
+            <a onclick="openFeedback()" id="btn-feedback"><i class="fas fa-comment-dots"></i> <span data-i18n="toolbar.feedback">反馈 / 建议</span></a>
+            <div style="border-top:1px solid var(--border);margin:4px 0"></div>
+            <a onclick="toggleTheme()" id="btn-theme"><i class="fas fa-moon"></i> <span data-i18n="toolbar.themeToggle">深色/浅色切换</span></a>
+            <a onclick="toggleLanguage()"><i class="fas fa-language"></i> <span data-i18n="toolbar.langToggle">中英文切换</span></a>
+            <div style="border-top:1px solid var(--border);margin:4px 0"></div>
+            <a onclick="openAIKeyModal()"><i class="fas fa-key"></i> <span data-i18n="toolbar.apiKey">API 密钥</span></a>
+        </div>
+    </div>
+    <div class="tb-sep"></div>
+    <div class="tb-uniprot-search">
+        <i class="fas fa-search" style="color:var(--muted);font-size:13px;"></i>
+        <input type="text" id="uniprot-input" placeholder="UniProt Accession..." spellcheck="false" onkeydown="if(event.key==='Enter')fetchUniProt()" style="width:110px;padding:5px 8px;background:var(--bg2);border:1px solid var(--border2);border-radius:6px;color:var(--fg);font-size:12px;outline:none;font-family:'Outfit',sans-serif;">
+        <button onclick="fetchUniProt()" style="padding:5px 10px;background:var(--accent-bg-light);border:1px solid var(--accent-border-light);border-radius:6px;color:var(--accent);font-size:11px;cursor:pointer;white-space:nowrap;"><i class="fas fa-cloud-arrow-down"></i> <span data-i18n="toolbar.fetch">获取</span></button>
+    </div>
+</div>
+
+<div id="main">
+    <!-- ====== 左侧边栏 ====== -->
+    <div id="sidebar">
+        <input type="file" id="file-input" multiple accept=".fasta,.fa,.json,.txt">
+
+        <!-- 始终可见顶栏 -->
+        <div id="sidebar-header" onclick="toggleSeqList()">
+            <span id="sidebar-toggle-icon"><i class="fas fa-chevron-right"></i></span>
+            <span id="sidebar-title" data-i18n="sidebar.title">序列列表</span>
+            <span class="tb-sep" style="height:16px;margin:0 8px;"></span>
+            <span id="file-attach-btn" onclick="event.stopPropagation();document.getElementById('file-input').click()" data-i18n-title="sidebar.attach" title="选择文件">
+                <i class="fas fa-paperclip"></i>
+            </span>
+            <span id="snapshot-load-btn" onclick="event.stopPropagation();document.getElementById('snapshot-input').click()" style="cursor:pointer;color:var(--muted);font-size:13px;padding:2px 6px;border-radius:4px;margin-left:4px;" title="加载快照" data-i18n-title="toolbar.snapshotLoad">
+                <i class="fas fa-rotate-left"></i>
+            </span>
+            <input id="snapshot-input" type="file" accept=".json" onchange="importSnapshot(this.files[0])" style="display:none">
+            <span id="file-count" style="font-size:12px;color:var(--muted);" data-i18n-title="sidebar.count" title="已加载蛋白数">0</span>
+        </div>
+
+        <!-- 可折叠序列列表 -->
+        <div id="seq-list-wrap" class="collapsed">
+            <div class="seq-list-inner">
+                <div id="file-list"></div>
+            </div>
+        </div>
+
+        <!-- 底部特征 | 克隆 tab -->
+        <div id="sidebar-bottom">
+            <div id="sidebar-tabs">
+                <span class="sbtab active" data-tab="features" onclick="switchSidebarTab('features')"><i class="fas fa-list"></i> <span data-i18n="sidebar.tabFeatures">特征</span></span>
+                <span class="sbtab" data-tab="clone" onclick="switchSidebarTab('clone')"><i class="fas fa-dna"></i> <span data-i18n="sidebar.tabClone">克隆</span></span>
+            </div>
+            <div id="feature-panel" class="sbtab-content active"></div>
+            <div id="clone-panel" class="sbtab-content"><div style="color:var(--muted);font-size:13px;text-align:center;padding:20px;" data-i18n="sidebar.cloneHint">点击工具栏「克隆」按钮以开始</div></div>
+        </div>
+    </div>
+
+    <!-- 侧边栏拖拽变宽手柄 (#21) -->
+    <div id="sb-resize" class="resize-handle resize-handle-left" title="拖拽调整侧边栏宽度"></div>
+
+    <div id="canvas-wrap">
+        <div id="drop-overlay">
+            <div class="drop-inner">
+                <i class="fas fa-cloud-arrow-up"></i>
+                <p data-i18n="canvas.dropTitle">释放鼠标以加载文件</p>
+                <small data-i18n="canvas.dropHint">支持 FASTA / JSON</small>
+            </div>
+        </div>
+        <div id="canvas-container">
+            <canvas id="main-canvas"></canvas>
+            <div id="empty-state">
+                <i class="fas fa-dna"></i>
+                <p data-i18n="canvas.emptyState">加载 FASTA 和 JSON 文件以开始可视化</p>
+            </div>
+        </div>
+        <div id="pos-indicator" style="display:none">
+            <span data-i18n="canvas.position">位置:</span> <span id="pos-res">-</span> / <span id="pos-total">-</span>
+        </div>
+        <div id="sel-hint" style="position:absolute;bottom:14px;right:14px;padding:5px 12px;border-radius:6px;background:var(--glass-card-70);border:1px solid var(--border);font-size:11px;color:var(--muted);pointer-events:none;z-index:10;backdrop-filter:blur(4px);white-space:pre-line;line-height:1.7;text-align:left;">
+        <i class="fas fa-mouse-pointer"></i> <span data-i18n="canvas.hint">拖拽平移 · 滚轮左右 · Ctrl+滚轮缩放 · Shift+框选序列</span>
+    </div>
+
+    <!-- 外置的侧边栏折叠/展开按钮（始终可见，圆形浮标，风格对齐右侧 AI 助手按钮）。
+         置于 #canvas-wrap 内、相对画布绝对定位，确保 Chrome/Edge 中稳定可见（与 #ai-toggle-btn 同一模式） -->
+    <button id="sidebar-expand-btn" onclick="toggleSidebar()" data-i18n-title="sidebar.toggle" title="折叠 / 展开侧边栏">
+        <i class="fas fa-chevron-left"></i>
+    </button>
+
+    <!-- AI 唤醒按钮（浮动在画布右上角） -->
+    <button id="ai-toggle-btn" onclick="toggleAI()" data-i18n-title="ai.title" title="AI 助手">
+        <i class="fas fa-robot"></i>
+    </button>
+    </div>
+
+    <!-- AI 面板拖拽变宽手柄 (#21) -->
+    <div id="ai-resize" class="resize-handle resize-handle-right" title="拖拽调整 AI 面板宽度"></div>
+
+    <!-- ====== AI 助手面板（右侧，默认折叠） ====== -->
+    <div id="ai-panel" class="collapsed">
+        <div id="ai-header">
+            <span><i class="fas fa-robot" style="margin-right:6px;"></i><span data-i18n="ai.title">AI 助手</span></span>
+            <div style="display:flex;gap:6px;">
+                <button id="ai-undo-btn" onclick="undoLastAIAction()" data-i18n-title="ai.undoTip" title="撤销上一步操作（AI 的每步操作都可撤销）" style="background:none;border:1px solid var(--border2);border-radius:4px;color:var(--muted);cursor:pointer;font-size:11px;padding:3px 8px;" disabled><i class="fas fa-rotate-left"></i> <span data-i18n="ai.undo">撤销</span><span id="ai-undo-count" style="margin-left:4px;opacity:0.7;"></span></button>
+                <button id="ai-clear-btn" onclick="clearAIContext()" data-i18n-title="ai.clearHistory" title="清空对话历史" style="background:none;border:1px solid var(--danger-border);border-radius:4px;color:var(--muted);cursor:pointer;font-size:11px;padding:3px 8px;display:none;"><i class="fas fa-eraser"></i> <span data-i18n="ai.clear">清空</span></button>
+                <button id="ai-close-btn" onclick="toggleAI()"><i class="fas fa-xmark"></i></button>
+            </div>
+        </div>
+        <div id="ai-messages">
+            <div class="ai-msg ai-welcome">
+                <div class="ai-msg-icon"><i class="fas fa-robot"></i></div>
+                <div class="ai-msg-bubble">
+                    <p data-i18n="ai.welcome">你好！我是蛋白质生物信息学助手。加载蛋白质后，我可以帮你分析序列、解释特征、设计克隆。</p>
+                </div>
+            </div>
+        </div>
+        <div id="ai-presets">
+            <span class="ai-preset-label" data-i18n="ai.presetLabel">示例工作流</span>
+            <button class="ai-preset-chip" onclick="runPresetWorkflow('overview')"><i class="fas fa-dna"></i> <span data-i18n="ai.preset.overview">完整序列分析</span></button>
+            <button class="ai-preset-chip" onclick="runPresetWorkflow('mutation')"><i class="fas fa-exchange-alt"></i> <span data-i18n="ai.preset.mutation">突变体对比</span></button>
+            <button class="ai-preset-chip" onclick="runPresetWorkflow('clone')"><i class="fas fa-dna fa-flip-horizontal"></i> <span data-i18n="ai.preset.clone">克隆/突变设计</span></button>
+            <button class="ai-preset-chip" onclick="runPresetWorkflow('publish')"><i class="fas fa-file-export"></i> <span data-i18n="ai.preset.publish">出版&文献</span></button>
+        </div>
+        <div id="ai-input-area">
+            <div id="ai-tool-indicator" style="display:none;padding:6px 12px;border-radius:6px;background:var(--accent-bg-subtle);border:1px solid var(--accent-border-light);margin-bottom:6px;font-size:12px;color:var(--accent);align-items:center;gap:8px;flex-wrap:wrap;">
+                <i class="fas fa-cogs"></i> <span id="ai-tool-text">执行操作...</span>
+            </div>
+            <textarea id="ai-input" rows="2" data-i18n-placeholder="ai.placeholder" placeholder="输入问题..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendAIMessage()}"></textarea>
+            <button id="ai-send-btn" onclick="sendAIMessage()"><i class="fas fa-paper-plane"></i></button>
+        </div>
+    </div>
+</div>
+
+<div id="alignment-panel">
+    <div style="padding:12px 16px;border-bottom:1px solid var(--border2);display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-weight:600;color:var(--fg)" data-i18n="modal.alignPanelTitle">序列对齐</span>
+        <div style="display:flex;gap:6px;">
+            <button onclick="resetAlignment()" style="background:none;border:1px solid var(--danger-border);border-radius:4px;color:var(--danger);cursor:pointer;font-size:11px;padding:3px 8px;" data-i18n="modal.reset">重置</button>
+            <button onclick="closeAlignmentControls()" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px;"><i class="fas fa-times"></i></button>
+        </div>
+    </div>
+    <div id="alignment-controls" style="padding:12px 16px;"></div>
+</div>
+
+<div id="tooltip"></div>
+
+<div id="modal-overlay" 
+    onmousedown="this.dataset.mdDown = this.contains(event.target) ? 'inside' : 'outside'"
+    onclick="if(event.target===this && this.dataset.mdDown !== 'inside')closeModal()">
+    <div id="modal-box">
+        <button id="modal-close" onclick="closeModal()"><i class="fas fa-xmark"></i></button>
+        <h2 id="modal-title" data-i18n="modal.simMatrix">序列相似性矩阵（一致度 %）</h2>
+        <div id="sim-matrix-container"></div>
+        <div id="apikey-container" style="display:none"></div>
+    </div>
+</div>
+
+<!-- BUG-FEATURE 首次启动欢迎弹窗 -->
+<div id="welcome-overlay" style="display:none;position:fixed;inset:0;z-index:2000;background:var(--overlay-bg);backdrop-filter:blur(6px);align-items:center;justify-content:center;">
+    <div style="background:var(--card);border:1px solid var(--border2);border-radius:16px;padding:36px 40px;max-width:640px;width:92%;max-height:88vh;overflow-y:auto;box-shadow:0 20px 60px var(--shadow-xl);font-size:16px;position:relative;">
+        <!-- 弹窗内的语言切换按钮（醒目，放在右上角） -->
+        <div style="position:absolute;top:18px;right:18px;display:flex;align-items:center;gap:4px;background:var(--bg2);border:1px solid var(--border2);border-radius:10px;padding:4px;box-shadow:0 2px 8px var(--shadow-md);">
+            <button id="welcome-lang-zh" onclick="setWelcomeLang('zh')" style="padding:7px 14px;background:var(--accent);color:#fff;border:none;border-radius:6px;font-weight:700;cursor:pointer;font-size:14px;transition:all .15s;display:flex;align-items:center;gap:5px;">
+                <i class="fas fa-language"></i> 中文
+            </button>
+            <button id="welcome-lang-en" onclick="setWelcomeLang('en')" style="padding:7px 14px;background:transparent;color:var(--fg2);border:none;border-radius:6px;font-weight:700;cursor:pointer;font-size:14px;transition:all .15s;">
+                EN
+            </button>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:22px;padding-right:160px;">
+            <i class="fas fa-rocket" style="font-size:28px;color:var(--accent);"></i>
+            <h2 style="font-size:24px;font-weight:700;color:var(--fg);margin:0;line-height:1.3;">
+                <span data-i18n="welcome.title">欢迎使用 璃朱 ReZoom</span>
+            </h2>
+        </div>
+
+        <!-- 步骤指示器 -->
+        <div style="display:flex;gap:10px;margin-bottom:28px;">
+            <div id="welcome-step-1" style="flex:1;height:5px;background:var(--accent);border-radius:3px;transition:all .2s;"></div>
+            <div id="welcome-step-2" style="flex:1;height:5px;background:var(--border2);border-radius:3px;transition:all .2s;"></div>
+            <div id="welcome-step-3" style="flex:1;height:5px;background:var(--border2);border-radius:3px;transition:all .2s;"></div>
+        </div>
+
+        <!-- 第 1 步：AI 配置 -->
+        <div id="welcome-pane-1">
+            <h3 style="color:var(--accent);font-size:19px;margin-bottom:14px;">
+                <span data-i18n="welcome.step1Title">🤖 配置 AI 助手（可选）</span>
+            </h3>
+            <p style="color:var(--fg2);font-size:15px;line-height:1.8;margin-bottom:16px;">
+                <span data-i18n="welcome.step1Desc1">配置后可以用自然语言操作画布，比如：</span><br>
+                <span data-i18n="welcome.step1Example" style="font-family:'JetBrains Mono',monospace;background:var(--bg2);padding:3px 8px;border-radius:4px;color:var(--fg);font-size:14px;">「加载 O00469 并自动对齐」</span>
+            </p>
+            <p style="color:var(--fg2);font-size:14px;line-height:1.8;margin-bottom:18px;">
+                <span data-i18n="welcome.step1Desc2">支持任意</span>
+                <b data-i18n="welcome.step1Desc2b">OpenAI 兼容 API</b>
+                <span data-i18n="welcome.step1Desc2c">（DeepSeek、Moonshot、OpenAI、Azure 等）。需要</span>
+                <code style="background:var(--bg2);padding:2px 6px;border-radius:3px;">base URL</code> +
+                <code style="background:var(--bg2);padding:2px 6px;border-radius:3px;">API Key</code> +
+                <code style="background:var(--bg2);padding:2px 6px;border-radius:3px;"><span data-i18n="welcome.modelName">模型名</span></code>
+                <span data-i18n="welcome.step1Desc2d">。</span>
+            </p>
+            <div style="background:var(--glow-accent);border:1px solid var(--accent-border-light);border-radius:10px;padding:14px 16px;font-size:14px;color:var(--fg2);margin-bottom:20px;line-height:1.7;">
+                <span data-i18n="welcome.step1Hint">💡 <b>可以跳过</b>——不配也能用，只是 AI 助手不可用。其他功能（画布、对齐、克隆、导出）全部正常。</span>
+            </div>
+            <div style="display:flex;gap:10px;">
+                <button onclick="openAIKeyModal();closeWelcome();" style="flex:1;padding:12px;background:var(--accent);color:#fff;border:none;border-radius:10px;font-weight:600;cursor:pointer;font-size:15px;">
+                    <i class="fas fa-key"></i> <span data-i18n="welcome.btnConfig">立即配置</span>
+                </button>
+                <button onclick="welcomeNext(2)" style="flex:1;padding:12px;background:var(--card2);color:var(--fg);border:1px solid var(--border);border-radius:10px;font-weight:600;cursor:pointer;font-size:15px;">
+                    <span data-i18n="welcome.btnSkip">稍后配置</span> →
+                </button>
+            </div>
+        </div>
+
+        <!-- 第 2 步：基础用法 -->
+        <div id="welcome-pane-2" style="display:none;">
+            <h3 style="color:var(--accent);font-size:19px;margin-bottom:14px;">
+                <span data-i18n="welcome.step2Title">📖 基础用法（30 秒）</span>
+            </h3>
+            <div style="display:flex;flex-direction:column;gap:12px;font-size:15px;color:var(--fg2);line-height:1.8;">
+                <div style="display:flex;gap:12px;align-items:flex-start;">
+                    <span style="color:var(--accent);font-weight:700;min-width:24px;font-size:16px;">1.</span>
+                    <span><b data-i18n="welcome.step2Item1b">加载序列</b><span data-i18n="welcome.step2Item1t">：在工具栏搜索框输入 UniProt 号（</span><code style="background:var(--bg2);padding:2px 6px;">O00469</code><span data-i18n="welcome.step2Item1t2">），回车</span></span>
+                </div>
+                <div style="display:flex;gap:12px;align-items:flex-start;">
+                    <span style="color:var(--accent);font-weight:700;min-width:24px;font-size:16px;">2.</span>
+                    <span><b data-i18n="welcome.step2Item2b">缩放</b><span data-i18n="welcome.step2Item2t">：Ctrl + 滚轮</span><br><b data-i18n="welcome.step2Item2b2">平移</b><span data-i18n="welcome.step2Item2t2">：滚轮 或 鼠标拖拽</span></span>
+                </div>
+                <div style="display:flex;gap:12px;align-items:flex-start;">
+                    <span style="color:var(--accent);font-weight:700;min-width:24px;font-size:16px;">3.</span>
+                    <span><b data-i18n="welcome.step2Item3b">框选</b><span data-i18n="welcome.step2Item3t">：Shift + 拖拽 → 弹出操作栏（复制/比对/添加特征/隐藏）</span></span>
+                </div>
+                <div style="display:flex;gap:12px;align-items:flex-start;">
+                    <span style="color:var(--accent);font-weight:700;min-width:24px;font-size:16px;">4.</span>
+                    <span><b data-i18n="welcome.step2Item4b">批量</b><span data-i18n="welcome.step2Item4t">：逗号分隔输入</span> <code style="background:var(--bg2);padding:2px 6px;">O00469, Q02809, O60568</code></span>
+                </div>
+                <div style="display:flex;gap:12px;align-items:flex-start;">
+                    <span style="color:var(--accent);font-weight:700;min-width:24px;font-size:16px;">5.</span>
+                    <span><b data-i18n="welcome.step2Item5b">拖入文件</b><span data-i18n="welcome.step2Item5t">：直接拖 FASTA / JSON 特征文件到画布</span></span>
+                </div>
+            </div>
+            <div style="display:flex;gap:10px;margin-top:20px;">
+                <button onclick="welcomeBack(1)" style="flex:1;padding:12px;background:var(--card2);color:var(--fg);border:1px solid var(--border);border-radius:10px;font-weight:600;cursor:pointer;font-size:15px;">
+                    ← <span data-i18n="welcome.btnPrev">上一步</span>
+                </button>
+                <button onclick="welcomeNext(3)" style="flex:1;padding:12px;background:var(--accent);color:#fff;border:none;border-radius:10px;font-weight:600;cursor:pointer;font-size:15px;">
+                    <span data-i18n="welcome.btnNext">继续</span> →
+                </button>
+            </div>
+        </div>
+
+        <!-- 第 3 步：高级功能 -->
+        <div id="welcome-pane-3" style="display:none;">
+            <h3 style="color:var(--accent);font-size:19px;margin-bottom:14px;">
+                <span data-i18n="welcome.step3Title">🚀 高级功能速览</span>
+            </h3>
+            <div style="display:flex;flex-direction:column;gap:11px;font-size:15px;color:var(--fg2);line-height:1.7;">
+                <div><b>📊 <span data-i18n="welcome.step3Item1b">分析</span></b><span data-i18n="welcome.step3Item1t">：差异列表 / 相似性矩阵 / 比对报告 / 局部比对</span></div>
+                <div><b>🎨 <span data-i18n="welcome.step3Item2b">着色</span></b><span data-i18n="welcome.step3Item2t">：氨基酸化学性质 / 保守性 / 一致度 vs AMAS 切换</span></div>
+                <div><b>🧬 <span data-i18n="welcome.step3Item3b">结构</span></b><span data-i18n="welcome.step3Item3t">：pLDDT 置信度曲线（AlphaFold）+ PDB 二级结构</span></div>
+                <div><b>🔧 <span data-i18n="welcome.step3Item4b">分子克隆</span></b><span data-i18n="welcome.step3Item4t">：工作序列 / 反向翻译 / 标签插入（His6/FLAG/GST）</span></div>
+                <div><b>📤 <span data-i18n="welcome.step3Item5b">导出</span></b><span data-i18n="welcome.step3Item5t">：出版级 PNG（白底 + 图例 + 1×–6× DPI）/ 交互快照 JSON / 完整 HTML 报告 / 对齐 FASTA</span></div>
+            </div>
+            <div style="background:var(--bg2);border-radius:10px;padding:12px 14px;margin-top:16px;font-size:14px;color:var(--muted);line-height:1.7;">
+                <span data-i18n="welcome.step3Hint">💡 <b>快捷操作</b>：AI 面板支持多步骤指令，如</span><br>
+                <code data-i18n="welcome.step3Example" style="background:var(--card);padding:4px 8px;border-radius:4px;color:var(--fg);font-size:13px;">「加载 O00469 和 Q02809，对齐，然后隐藏 200-600 位」</code>
+            </div>
+            <div style="display:flex;gap:10px;margin-top:20px;">
+                <button onclick="welcomeBack(2)" style="flex:1;padding:12px;background:var(--card2);color:var(--fg);border:1px solid var(--border);border-radius:10px;font-weight:600;cursor:pointer;font-size:15px;">
+                    ← <span data-i18n="welcome.btnPrev">上一步</span>
+                </button>
+                <button onclick="closeWelcome()" style="flex:1;padding:12px;background:var(--accent);color:#fff;border:none;border-radius:10px;font-weight:600;cursor:pointer;font-size:15px;">
+                    <span data-i18n="welcome.btnStart">开始使用</span> 🚀
+                </button>
+            </div>
+        </div>
+
+        <div style="margin-top:22px;padding-top:16px;border-top:1px solid var(--border);text-align:center;">
+            <label style="display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);cursor:pointer;user-select:none;">
+                <input type="checkbox" id="welcome-dont-show" style="cursor:pointer;width:16px;height:16px;">
+                <span data-i18n="welcome.dontShow">下次启动时不再显示</span>
+            </label>
+        </div>
+    </div>
+</div>
+
+<script src="lib/biomsa.js"></script>
+<script src="modules/i18n.js"></script>
+<script src="modules/constants.js"></script>
+<script src="modules/misc.js"></script>
+<script src="modules/undo.js"></script>
+<script src="modules/features.js"></script>
+<script src="modules/features-ui.js"></script>
+<script src="modules/clone.js"></script>
+<script src="modules/fetch.js"></script>
+<script src="modules/alignment.js"></script>
+<script src="modules/export.js"></script>
+<script src="modules/biomsa-align.js"></script>
+<script src="modules/mafft-align.js"></script>
+<script src="modules/biochem.js"></script>
+<script src="modules/primer.js"></script>
+<script src="modules/viewer.js"></script>
+<script src="modules/viewer-features.js"></script>
+<script src="modules/viewer-alignment.js"></script>
+<script src="modules/viewer-export.js"></script>
+<script src="modules/viewer-ui.js"></script>
+<script src="modules/viewer-init.js"></script>
+<script src="modules/agent-tools.js"></script>
+<script src="modules/agent-executor.js"></script>
+<script src="modules/agent-engine.js"></script>
+<script src="modules/ai-assistant.js"></script>
+<script src="modules/ai-workflows.js"></script>
+
+<script>
+/* 主题切换 */
+function toggleTheme() {
+    // 临时禁用所有过渡，避免切换时按钮颜色延迟
+    document.documentElement.classList.add('no-transitions');
+    const html = document.documentElement;
+    const isLight = html.getAttribute('data-theme') === 'light';
+    const newTheme = isLight ? '' : 'light';
+    if (newTheme) html.setAttribute('data-theme', 'light');
+    else html.removeAttribute('data-theme');
+    localStorage.setItem('proteinviz-theme', newTheme);
+    // 只切换图标 class，不破坏按钮内的文字
+    const btnTheme = document.getElementById('btn-theme');
+    if (btnTheme) {
+        const icon = btnTheme.querySelector('i');
+        if (icon) icon.className = newTheme ? 'fas fa-sun' : 'fas fa-moon';
+    }
+    if (typeof viewer !== 'undefined') { viewer._refreshTheme(); viewer.dirty = true; }
+    // 强制重排后恢复过渡
+    void document.documentElement.offsetHeight;
+    document.documentElement.classList.remove('no-transitions');
+}
+
+/* ====== UI 控制函数 ====== */
+
+// 序列列表折叠/展开
+function toggleSeqList() {
+    const wrap = document.getElementById('seq-list-wrap');
+    const icon = document.getElementById('sidebar-toggle-icon');
+    const isExpanded = wrap.classList.contains('expanded');
+    wrap.classList.toggle('expanded');
+    wrap.classList.toggle('collapsed');
+    // 用旋转替代图标切换（更流畅）
+    icon.style.transform = isExpanded ? 'rotate(0deg)' : 'rotate(90deg)';
+    if (typeof viewer !== 'undefined') { viewer._resize(); viewer.dirty = true; }
+}
+
+// 底部 tab 切换
+function switchSidebarTab(tabName) {
+    document.querySelectorAll('.sbtab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.sbtab-content').forEach(c => c.classList.remove('active'));
+    document.querySelector(`.sbtab[data-tab="${tabName}"]`).classList.add('active');
+    const panelId = tabName === 'features' ? 'feature-panel' : tabName + '-panel';
+    const panel = document.getElementById(panelId);
+    if (panel) panel.classList.add('active');
+    // 克隆 tab 点击时自动填充内容
+    if (tabName === 'clone' && typeof openClonePanel === 'function') {
+        openClonePanel();
+    }
+}
+
+// ====== 侧边栏拖拽变宽 (#21) ======
+function initResizeHandles() {
+    const sb = document.getElementById('sb-resize');
+    const ai = document.getElementById('ai-resize');
+    const sidebar = document.getElementById('sidebar');
+    const aiPanel = document.getElementById('ai-panel');
+    const main = document.getElementById('main');
+    if (!sb || !ai || !sidebar || !aiPanel || !main) return;
+
+    function makeDrag(handle, side) {
+        if (!handle) return;
+        handle.addEventListener('mousedown', function (e) {
+            e.preventDefault();
+            handle.classList.add('active');
+            const target = (side === 'left') ? sidebar : aiPanel;
+            target.classList.add('resizing');
+            // 右侧面板未打开则先打开
+            if (side === 'right' && !aiPanel.classList.contains('open')) {
+                aiPanel.classList.add('open');
+                const tbtn = document.getElementById('ai-toggle-btn');
+                if (tbtn) tbtn.classList.add('open');
+            }
+            const mainRect = main.getBoundingClientRect();
+            document.body.style.cursor = 'col-resize';
+            document.body.style.userSelect = 'none';
+            function onMove(ev) {
+                let w = (side === 'left') ? (ev.clientX - mainRect.left) : (mainRect.right - ev.clientX);
+                const min = (side === 'left') ? 200 : 260;
+                const max = (side === 'left') ? 560 : 680;
+                w = Math.max(min, Math.min(max, w));
+                target.style.width = w + 'px';
+                target.style.minWidth = w + 'px';
+                if (side === 'left') sb.style.left = w + 'px';
+                else ai.style.right = w + 'px';
+                if (typeof viewer !== 'undefined') { viewer._resize(); viewer.dirty = true; }
+            }
+            function onUp() {
+                handle.classList.remove('active');
+                target.classList.remove('resizing');
+                document.body.style.cursor = '';
+                document.body.style.userSelect = '';
+                window.removeEventListener('mousemove', onMove);
+                window.removeEventListener('mouseup', onUp);
+                try {
+                    if (side === 'left') localStorage.setItem('pv_sidebar_w', target.style.width);
+                    else localStorage.setItem('pv_ai_w', target.style.width);
+                } catch (e) {}
+                if (typeof viewer !== 'undefined') { viewer._resize(); viewer.dirty = true; }
+            }
+            window.addEventListener('mousemove', onMove);
+            window.addEventListener('mouseup', onUp);
+        });
+    }
+    makeDrag(sb, 'left');
+    makeDrag(ai, 'right');
+
+    // 初始应用持久化宽度 + 手柄可见性
+    try {
+        const sw = localStorage.getItem('pv_sidebar_w');
+        if (sw) { sidebar.style.width = sw; sidebar.style.minWidth = sw; }
+    } catch (e) {}
+    updateResizeUI();
+
+    // 监听折叠/展开/打开状态，自动同步手柄与内联宽度
+    const mo = new MutationObserver(updateResizeUI);
+    mo.observe(sidebar, { attributes: true, attributeFilter: ['class'] });
+    mo.observe(aiPanel, { attributes: true, attributeFilter: ['class'] });
+}
+
+function updateResizeUI() {
+    const sb = document.getElementById('sb-resize');
+    const ai = document.getElementById('ai-resize');
+    const sidebar = document.getElementById('sidebar');
+    const aiPanel = document.getElementById('ai-panel');
+    if (!sb || !ai || !sidebar || !aiPanel) return;
+    sb.style.display = sidebar.classList.contains('collapsed') ? 'none' : '';
+    // 右手柄：AI 面板打开时显示，关闭时隐藏（与左侧折叠逻辑一致，避免关闭后手柄残留）
+    ai.style.display = aiPanel.classList.contains('open') ? '' : 'none';
+    // 折叠时清除内联宽度（避免覆盖 .collapsed 的 width:0）；展开时恢复持久化宽度
+    if (!sidebar.classList.contains('resizing')) {
+        if (sidebar.classList.contains('collapsed')) {
+            sidebar.style.width = '';
+            sidebar.style.minWidth = '';
+        } else {
+            try {
+                const sw = localStorage.getItem('pv_sidebar_w');
+                if (sw) { sidebar.style.width = sw; sidebar.style.minWidth = sw; }
+            } catch (e) {}
+        }
+    }
+    // AI 面板同理：关闭时清除内联宽度（覆盖 base width:0），打开且无内联时恢复
+    if (!aiPanel.classList.contains('resizing')) {
+        if (aiPanel.classList.contains('open')) {
+            if (!aiPanel.style.width) {
+                try {
+                    const aw = localStorage.getItem('pv_ai_w');
+                    if (aw) { aiPanel.style.width = aw; aiPanel.style.minWidth = aw; }
+                } catch (e) {}
+            }
+        } else {
+            aiPanel.style.width = '';
+            aiPanel.style.minWidth = '';
+        }
+    }
+    // 手柄位置：宽度过渡动画进行中(_resizeBusy)不重算，避免收起→展开瞬间手柄错位；
+    // 由展开/打开函数在动画结束后统一调用 updateResizeUI() 重新贴边
+    if (!window._resizeBusy) {
+        sb.style.left = (sidebar.offsetWidth - 7) + 'px';
+        ai.style.right = (aiPanel.offsetWidth - 7) + 'px';
+        positionSidebarToggle();
+    }
+}
+
+// 侧边栏折叠/展开
+function collapseSidebar() {
+    const sidebar = document.getElementById('sidebar');
+    sidebar.classList.add('collapsed');
+    positionSidebarToggle();
+    // 清除持久化宽度：下次展开回到默认 280px（#21）
+    try { localStorage.removeItem('pv_sidebar_w'); } catch (e) {}
+    window._resizeBusy = true;
+    setTimeout(() => {
+        window._resizeBusy = false;
+        if (typeof viewer !== 'undefined') { viewer._resize(); viewer.dirty = true; }
+        if (typeof updateResizeUI === 'function') updateResizeUI();
+    }, 260);
+}
+function expandSidebar() {
+    const sidebar = document.getElementById('sidebar');
+    sidebar.classList.remove('collapsed');
+    positionSidebarToggle();
+    // 立即把左手柄钉到最终边缘(280)，过渡期间不重算；动画结束后统一同步
+    const sb = document.getElementById('sb-resize');
+    if (sb) sb.style.left = '280px';
+    window._resizeBusy = true;
+    setTimeout(() => {
+        window._resizeBusy = false;
+        if (typeof viewer !== 'undefined') { viewer._resize(); viewer.dirty = true; }
+        if (typeof updateResizeUI === 'function') updateResizeUI();
+    }, 260);
+}
+
+// 外置侧边栏折叠/展开（统一入口）
+function toggleSidebar() {
+    const sb = document.getElementById('sidebar');
+    if (sb.classList.contains('collapsed')) expandSidebar();
+    else collapseSidebar();
+}
+
+// 外置展开按钮：始终可见的浮标（风格对齐右侧 AI 助手按钮），点击切换侧栏。
+// 按钮现位于 #canvas-wrap 内、相对画布绝对定位，画布左缘恒为 left:8px（无论侧栏展开/收起或改变宽度），
+// 故两种状态都钉在画布左上角；图标随状态切换方向。
+function positionSidebarToggle() {
+    const sb = document.getElementById('sidebar');
+    const btn = document.getElementById('sidebar-expand-btn');
+    if (!sb || !btn) return;
+    const icon = btn.querySelector('i');
+    btn.style.display = ''; // 始终可见
+    btn.style.left = '8px';
+    btn.style.top = '12px';
+    if (sb.classList.contains('collapsed')) {
+        if (icon) icon.className = 'fas fa-chevron-right';
+    } else {
+        if (icon) icon.className = 'fas fa-chevron-left';
+    }
+}
+
+// 通用模态框关闭
+function closeModal() {
+    document.getElementById('modal-overlay').classList.remove('open');
+    document.getElementById('modal-box').classList.remove('wide');
+    window._activeModalType = null;
+    window._activeModalTitleKey = null;
+    // 复位双容器可见性：API 密钥弹窗会把 sim-matrix-container 隐藏、apikey-container 显示，
+    // 若此处不复位，后续打开「差异列表 / 比对报告」等弹窗会残留显示 API 密钥内容（#bug）
+    const _simC = document.getElementById('sim-matrix-container');
+    const _apiC = document.getElementById('apikey-container');
+    if (_simC) _simC.style.display = '';
+    if (_apiC) _apiC.style.display = 'none';
+    // 如果是从欢迎引导跳转的，取消后回到引导
+    if (window._fromWelcome) {
+        window._fromWelcome = false;
+        showWelcome();
+    }
+}
+
+// BUG-FEATURE：欢迎弹窗控制
+function showWelcome() {
+    const overlay = document.getElementById('welcome-overlay');
+    if (!overlay) return;
+    overlay.style.display = 'flex';
+    // 用当前 i18n 状态初始化语言按钮高亮
+    setWelcomeLang(currentLang ? currentLang() : (_i18nLang || 'zh'), /* silent */ true);
+    welcomeGo(1);
+}
+
+function closeWelcome() {
+    const overlay = document.getElementById('welcome-overlay');
+    if (!overlay) return;
+    // 检查"不再显示"选项
+    const dont = document.getElementById('welcome-dont-show');
+    if (dont && dont.checked) {
+        localStorage.setItem('proteinviz-welcome-dismissed', '1');
+    }
+    overlay.style.display = 'none';
+}
+
+function welcomeNext(target) { welcomeGo(target); }
+function welcomeBack(target) { welcomeGo(target); }
+
+function welcomeGo(step) {
+    for (let i = 1; i <= 3; i++) {
+        const pane = document.getElementById('welcome-pane-' + i);
+        const bar = document.getElementById('welcome-step-' + i);
+        if (pane) pane.style.display = (i === step) ? 'block' : 'none';
+        if (bar) bar.style.background = (i <= step) ? 'var(--accent)' : 'var(--border2)';
+    }
+}
+
+// 弹窗内独立的语言切换
+function setWelcomeLang(lang, silent) {
+    // 1) 同步全局 i18n 状态 + 应用翻译到整个页面
+    if (typeof _i18nLang !== 'undefined') {
+        _i18nLang = lang;
+        localStorage.setItem('proteinviz-lang', lang);
+        if (typeof applyI18n === 'function') applyI18n();
+    }
+    // 2) 更新按钮高亮
+    const btnZh = document.getElementById('welcome-lang-zh');
+    const btnEn = document.getElementById('welcome-lang-en');
+    if (btnZh) {
+        btnZh.style.background = lang === 'zh' ? 'var(--accent)' : 'transparent';
+        btnZh.style.color = lang === 'zh' ? '#fff' : 'var(--fg2)';
+    }
+    if (btnEn) {
+        btnEn.style.background = lang === 'en' ? 'var(--accent)' : 'transparent';
+        btnEn.style.color = lang === 'en' ? '#fff' : 'var(--fg2)';
+    }
+    // 3) 提示（非 silent 模式才显示）
+    if (!silent && typeof showToast === 'function') {
+        showToast(lang === 'zh' ? '已切换到中文' : 'Switched to English', 'success');
+    }
+}
+
+// 首次访问检测
+function maybeShowWelcome() {
+    if (localStorage.getItem('proteinviz-welcome-dismissed') === '1') return;
+    // 延迟一点弹出，等页面完全渲染
+    setTimeout(showWelcome, 600);
+}
+
+// API 密钥配置弹窗
+function openAIKeyModal() {
+    // 如果从欢迎引导跳转过来，标记以便返回
+    const welcomeEl = document.getElementById('welcome-overlay');
+    window._fromWelcome = welcomeEl && welcomeEl.style.display !== 'none';
+    if (window._fromWelcome) {
+        const btn = document.querySelector('#welcome-overlay .welcome-btn-active');
+        window._welcomeStep = btn ? parseInt(btn.dataset.step) : 1;
+        closeWelcome();
+    }
+    const overlay = document.getElementById('modal-overlay');
+    document.getElementById('modal-title').textContent = t('modal.apiKeyConfig');
+    document.getElementById('sim-matrix-container').style.display = 'none';
+    const container = document.getElementById('apikey-container');
+    container.style.display = 'block';
+    const savedKey = getAPIKey();
+    const savedEndpoint = localStorage.getItem('proteinviz-endpoint') || 'https://api.openai.com/v1/chat/completions';
+    const savedModel = localStorage.getItem('proteinviz-model') || 'gpt-4o';
+    // G3：Agent 轮次上限（读取时统一走引擎侧的白名单校验，坏值自动回落 10）
+    const savedMaxRounds = typeof getAgentMaxRounds === 'function' ? getAgentMaxRounds() : 10;
+    // G1：计划模式（'auto' 默认 | 'off'）
+    const savedPlanMode = typeof getPlanMode === 'function' ? getPlanMode() : 'auto';
+    // 思考模式（默认开启）
+    const savedThinking = typeof getThinkingMode === 'function' ? getThinkingMode() : true;
+    container.innerHTML = `
+        <div style="padding:12px 0">
+            <label for="apikey-input" style="display:block;font-size:13px;color:var(--fg2);margin-bottom:4px" data-i18n="modal.apiKeyLabel">${t('modal.apiKeyLabel')}</label>
+            <input type="password" id="apikey-input" value="${escapeHtml(savedKey)}" placeholder="sk-..." style="width:100%;padding:8px 10px;background:var(--bg2);border:1px solid var(--border2);border-radius:6px;color:var(--fg);font-size:13px;outline:none;box-sizing:border-box">
+        </div>
+        <div style="padding:6px 0">
+            <label for="apikey-endpoint" style="display:block;font-size:13px;color:var(--fg2);margin-bottom:4px" data-i18n="modal.endpointLabel">${t('modal.endpointLabel')}</label>
+            <input type="text" id="apikey-endpoint" value="${escapeHtml(savedEndpoint)}" placeholder="https://api.openai.com/v1/chat/completions" style="width:100%;padding:8px 10px;background:var(--bg2);border:1px solid var(--border2);border-radius:6px;color:var(--fg);font-size:13px;outline:none;box-sizing:border-box">
+        </div>
+        <div style="padding:6px 0">
+            <label for="apikey-model" style="display:block;font-size:13px;color:var(--fg2);margin-bottom:4px" data-i18n="modal.modelLabel">${t('modal.modelLabel')}</label>
+            <input type="text" id="apikey-model" value="${escapeHtml(savedModel)}" placeholder="gpt-4o" style="width:100%;padding:8px 10px;background:var(--bg2);border:1px solid var(--border2);border-radius:6px;color:var(--fg);font-size:13px;outline:none;box-sizing:border-box">
+        </div>
+        <div style="padding:6px 0">
+            <label for="apikey-max-rounds" style="display:block;font-size:13px;color:var(--fg2);margin-bottom:4px" data-i18n="modal.maxRoundsLabel">${t('modal.maxRoundsLabel')}</label>
+            <select id="apikey-max-rounds" style="width:100%;padding:8px 10px;background:var(--bg2);border:1px solid var(--border2);border-radius:6px;color:var(--fg);font-size:13px;outline:none;box-sizing:border-box">
+                ${[5, 10, 15].map(n => `<option value="${n}"${n === savedMaxRounds ? ' selected' : ''}>${n}${n === 10 ? ' (' + t('modal.maxRoundsDefault') + ')' : ''}</option>`).join('')}
+            </select>
+            <div style="margin-top:4px;font-size:11px;color:var(--muted);" data-i18n="modal.maxRoundsHint">${t('modal.maxRoundsHint')}</div>
+        </div>
+        <div style="padding:6px 0">
+            <label for="apikey-plan-mode" style="display:block;font-size:13px;color:var(--fg2);margin-bottom:4px" data-i18n="modal.planModeLabel">${t('modal.planModeLabel')}</label>
+            <select id="apikey-plan-mode" style="width:100%;padding:8px 10px;background:var(--bg2);border:1px solid var(--border2);border-radius:6px;color:var(--fg);font-size:13px;outline:none;box-sizing:border-box">
+                <option value="auto"${savedPlanMode === 'auto' ? ' selected' : ''} data-i18n="modal.planModeAuto">${t('modal.planModeAuto')}</option>
+                <option value="off"${savedPlanMode === 'off' ? ' selected' : ''} data-i18n="modal.planModeOff">${t('modal.planModeOff')}</option>
+            </select>
+            <div style="margin-top:4px;font-size:11px;color:var(--muted);" data-i18n="modal.planModeHint">${t('modal.planModeHint')}</div>
+        </div>
+        <div style="padding:6px 0">
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+                <input type="checkbox" id="apikey-thinking" ${savedThinking ? 'checked' : ''}>
+                <span style="font-size:13px;color:var(--fg2)" data-i18n="modal.thinkingLabel">${t('modal.thinkingLabel')}</span>
+            </label>
+            <div style="margin-top:4px;font-size:11px;color:var(--muted);" data-i18n="modal.thinkingHint">${t('modal.thinkingHint')}</div>
+        </div>
+        <div style="padding:6px 0;font-size:11px;color:var(--muted);">
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+                <input type="checkbox" id="apikey-session-only">
+                <span data-i18n="modal.sessionOnly">${t('modal.sessionOnly')}</span>
+            </label>
+            <div style="margin-top:4px;padding:6px 8px;background:var(--bg2);border-radius:4px;">
+                🔒 <span data-i18n="modal.apiSecurityNotice">${t('modal.apiSecurityNotice')}</span>
+            </div>
+        </div>
+        <div style="padding:12px 0;display:flex;gap:10px;justify-content:flex-end">
+            <button onclick="closeModal()" style="padding:8px 20px;background:var(--bg2);border:1px solid var(--border2);border-radius:6px;color:var(--fg);font-size:13px;cursor:pointer"><span data-i18n="modal.cancel">${t('modal.cancel')}</span></button>
+            <button onclick="saveAIKey()" style="padding:8px 20px;background:var(--accent);border:none;border-radius:6px;color:#fff;font-size:13px;cursor:pointer;font-weight:600"><span data-i18n="modal.save">${t('modal.save')}</span></button>
+        </div>
+    `;
+    overlay.classList.add('open');
+    document.getElementById('modal-box').classList.add('wide');
+    window._activeModalType = 'apiKey';
+    window._activeModalTitleKey = 'modal.apiKeyConfig';
+    // 会话模式在内存中有 key → 勾选
+    const sessionChk = document.getElementById('apikey-session-only');
+    if (sessionChk) sessionChk.checked = !!_sessionApiKey;
+    setTimeout(() => document.getElementById('apikey-input').focus(), 200);
+}
+
+// 保存 API 密钥配置
+let _sessionApiKey = ''; // 会话模式下的内存密钥
+function saveAIKey() {
+    const key = document.getElementById('apikey-input').value.trim();
+    const endpoint = document.getElementById('apikey-endpoint').value.trim();
+    const model = document.getElementById('apikey-model').value.trim();
+    const sessionOnly = document.getElementById('apikey-session-only')?.checked ?? false;
+    if (sessionOnly) {
+        _sessionApiKey = key;
+        localStorage.removeItem('proteinviz-apikey');
+    } else if (key) {
+        // L-13：持久化时不存明文，做基础混淆（前缀 obf:）以降低 DevTools 明文泄露风险；
+        // 真正的会话安全请用上方「退出时清除」选项（仅存内存）。
+        localStorage.setItem('proteinviz-apikey', 'obf:' + btoa(unescape(encodeURIComponent(key))));
+        _sessionApiKey = '';
+    } else {
+        localStorage.removeItem('proteinviz-apikey');
+        _sessionApiKey = '';
+    }
+    localStorage.setItem('proteinviz-endpoint', endpoint);
+    localStorage.setItem('proteinviz-model', model);
+    // G3：Agent 轮次上限
+    const maxRoundsEl = document.getElementById('apikey-max-rounds');
+    if (maxRoundsEl) {
+        const mr = parseInt(maxRoundsEl.value, 10);
+        if ([5, 10, 15].indexOf(mr) >= 0) localStorage.setItem('proteinviz-agent-max-rounds', String(mr));
+    }
+    // G1：计划模式（auto/off 两档，默认 auto）
+    const planModeEl = document.getElementById('apikey-plan-mode');
+    if (planModeEl) {
+        localStorage.setItem('proteinviz-agent-planmode', planModeEl.value === 'off' ? 'off' : 'auto');
+    }
+    // 思考模式（默认开启）
+    const thinkingEl = document.getElementById('apikey-thinking');
+    if (thinkingEl) localStorage.setItem('proteinviz-agent-thinking', thinkingEl.checked ? 'on' : 'off');
+    document.getElementById('modal-box').classList.remove('wide');
+    closeModal();
+    showToast(t('modal.apiSaved'), 'success');
+    // 如果是从欢迎引导跳转的，保存后回到引导
+    if (window._fromWelcome) {
+        window._fromWelcome = false;
+        showWelcome();
+    }
+}
+// 跨模块读取 API Key（会话模式优先）
+function getAPIKey() {
+    if (_sessionApiKey) return _sessionApiKey;
+    const stored = localStorage.getItem('proteinviz-apikey') || '';
+    // L-13：兼容旧明文密钥，obf: 前缀的做基础反混淆
+    if (stored.startsWith('obf:')) {
+        try { return decodeURIComponent(escape(atob(stored.slice(4)))); } catch (e) { return ''; }
+    }
+    return stored;
+}
+
+// AI 助手面板切换
+function toggleAI() {
+    const panel = document.getElementById('ai-panel');
+    const btn = document.getElementById('ai-toggle-btn');
+    const isOpen = panel.classList.contains('open');
+    panel.classList.toggle('open');
+    btn.classList.toggle('open');
+    if (typeof viewer !== 'undefined') { viewer._resize(); viewer.dirty = true; }
+    if (isOpen) {
+        // 关闭：清除持久化宽度，下次打开回到默认 300px（#21）
+        try { localStorage.removeItem('pv_ai_w'); } catch (e) {}
+    } else {
+        // 打开：过渡结束后同步右手柄位置（避免展开瞬间错位）
+        window._resizeBusy = true;
+        setTimeout(() => {
+            window._resizeBusy = false;
+            if (typeof updateResizeUI === 'function') updateResizeUI();
+        }, 260);
+        document.getElementById('ai-input').focus();
+    }
+}
+
+// ====== AI 对话历史管理（localStorage 持久化） ======
+let aiHistory = []; // {role: 'user'|'assistant', content: string}
+let aiSessionStartIdx = 0; // 当前页面会话起始索引（刷新后旧历史仅用于展示，不注入 AI 上下文）
+
+function loadAIContext() {
+    try {
+        const saved = localStorage.getItem('proteinviz-ai-history');
+        if (saved) {
+            aiHistory = JSON.parse(saved);
+            renderAIMessages();
+        }
+    } catch(e) { /* ignore corrupt data */ }
+    aiSessionStartIdx = aiHistory.length; // 标记会话边界
+}
+
+function saveAIContext() {
+    localStorage.setItem('proteinviz-ai-history', JSON.stringify(aiHistory));
+    const clearBtn = document.getElementById('ai-clear-btn');
+    if (clearBtn) clearBtn.style.display = aiHistory.length > 0 ? '' : 'none';
+}
+
+function renderAIMessages() {
+    const msgs = document.getElementById('ai-messages');
+    // 只保留欢迎消息
+    const welcome = msgs.querySelector('.ai-welcome');
+    msgs.innerHTML = '';
+    if (welcome) msgs.appendChild(welcome.cloneNode(true));
+    // 渲染历史消息
+    for (let mi = 0; mi < aiHistory.length; mi++) {
+        const msg = aiHistory[mi];
+        const isUser = msg.role === 'user';
+        const msgHtml = msg.content
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/\n/g, '<br>')
+            .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+            .replace(/\*(.+?)\*/g, '<em>$1</em>');
+        msgs.innerHTML += `<div class="ai-msg ${isUser ? 'user' : ''}"><div class="ai-msg-icon"><i class="fas ${isUser ? 'fa-user' : 'fa-robot'}"></i></div><div class="ai-msg-bubble"><p>${msgHtml}</p>${!isUser ? '<div class="ai-msg-footer"><button onclick="copyAIMsg(' + mi + ')" title="复制"><i class="fas fa-copy"></i></button></div>' : ''}</div></div>`;
+    }
+    msgs.scrollTop = msgs.scrollHeight;
+    const clearBtn = document.getElementById('ai-clear-btn');
+    if (clearBtn) clearBtn.style.display = aiHistory.length > 0 ? '' : 'none';
+}
+
+function clearAIContext() {
+    if (aiHistory.length === 0) return;
+    aiHistory = [];
+    localStorage.removeItem('proteinviz-ai-history');
+    renderAIMessages();
+    showToast(t('toast.historyCleared'), 'success');
+}
+
+// ====== G2：AI 面板撤销入口 ======
+// 复用全局 undo()（撤销栈本就是全局共享，动作工具每次一栈，粒度天然正确）。
+// 刻意「不」把 undo 做成 Agent 工具 —— 避免 LLM 自作主张回滚用户手动操作。
+function undoLastAIAction() {
+    if (typeof undo === 'function') undo();
+}
+
+// 同步 AI 面板撤销按钮的可用状态与计数（由 undo.js 的 updateUndoDisplay 调用）
+function syncAIUndoButton(depth) {
+    const btn = document.getElementById('ai-undo-btn');
+    if (!btn) return;
+    btn.disabled = !depth;
+    btn.style.opacity = depth ? '1' : '0.45';
+    btn.style.cursor = depth ? 'pointer' : 'not-allowed';
+    const cnt = document.getElementById('ai-undo-count');
+    if (cnt) cnt.textContent = depth ? String(depth) : '';
+}
+
+// ====== 当前 AI 请求的 AbortController（用于取消） ======
+let currentAIController = null;
+
+// AI 消息发送 — 集成真实 API（流式渲染 + 历史持久化 + 取消 + 复制）
+async function sendAIMessage() {
+    const input = document.getElementById('ai-input');
+    const text = input.value.trim();
+    if (!text) return;
+    input.value = '';
+
+    // 检测 API 配置
+    const apiKey = getAPIKey();
+    const endpoint = localStorage.getItem('proteinviz-endpoint') || 'https://api.openai.com/v1/chat/completions';
+    const model = localStorage.getItem('proteinviz-model') || 'gpt-4o';
+
+    if (!apiKey) {
+        showToast(t('ai.apiNeeded'), 'error');
+        input.value = text; // 恢复输入
+        return;
+    }
+
+    const msgs = document.getElementById('ai-messages');
+    const sendBtn = document.getElementById('ai-send-btn');
+
+    // 添加用户消息到历史
+    aiHistory.push({ role: 'user', content: text });
+    saveAIContext();
+
+    // 渲染用户消息
+    msgs.innerHTML += `<div class="ai-msg user"><div class="ai-msg-icon"><i class="fas fa-user"></i></div><div class="ai-msg-bubble"><p>${escapeHtml(text)}</p></div></div>`;
+    msgs.scrollTop = msgs.scrollHeight;
+
+    // 创建 AI 回复气泡（空占位，含停止按钮）
+    const aiMsgId = 'ai-reply-' + Date.now();
+    const aiBubbleHtml = `<div class="ai-msg" id="${aiMsgId}"><div class="ai-msg-icon"><i class="fas fa-robot"></i></div><div class="ai-msg-bubble"><p class="ai-streaming"><i class="fas fa-spinner fa-pulse"></i> ${t('ai.thinking')}</p><div class="ai-stop-inline"><button onclick="stopAI()" title="${t('ai.stopBtn')}"><i class="fas fa-stop"></i> ${t('ai.stopBtn')}</button></div></div></div>`;
+    msgs.innerHTML += aiBubbleHtml;
+    msgs.scrollTop = msgs.scrollHeight;
+
+    // 创建 AbortController
+    const controller = new AbortController();
+    currentAIController = controller;
+
+    // 禁用发送按钮
+    sendBtn.disabled = true;
+
+    try {
+        let fullReply = '';
+        let turnToolResults = []; // 本轮所有工具结果，供“引用锚点 / 自检闸门”使用
+        let hadError = false;
+        const bubble = document.querySelector('#' + aiMsgId + ' .ai-msg-bubble');
+
+        // 流式接收（使用 Agent 循环）
+        let toolRunning = false;
+        let currentTextP = null; // 当前正在接收流式文本的文本段（<p>），工具调用会打断并新建
+
+            for await (const event of agentLoop(text, apiKey, endpoint, model, aiHistory, controller.signal, { planMode: getPlanMode() })) {
+                switch (event.type) {
+                    case 'reasoning': // 思考过程（可折叠）：实时流式追加，不进入 fullReply
+                        {
+                            let rb = bubble.querySelector('.ai-reasoning-block');
+                            if (!rb) {
+                                // 移除 spinner/停止按钮，插入思考块
+                                const sp0 = bubble.querySelector('.ai-streaming');
+                                if (sp0) sp0.remove();
+                                const st0 = bubble.querySelector('.ai-stop-inline');
+                                if (st0) st0.remove();
+                                rb = document.createElement('details');
+                                rb.className = 'ai-reasoning-block';
+                                rb.open = true; // 默认展开思考过程，便于用户观察
+                                rb.innerHTML = '<summary><i class="fas fa-brain"></i> ' + t('ai.thinkingTitle') + '</summary><div class="ai-reasoning-body"></div>';
+                                bubble.appendChild(rb);
+                            }
+                            const body = rb.querySelector('.ai-reasoning-body');
+                            body._raw = (body._raw || '') + event.content;
+                            body.textContent = body._raw; // 纯文本展示思维链，不做 markdown
+                            msgs.scrollTop = msgs.scrollHeight;
+                        }
+                        break;
+
+                    case 'text':
+                        fullReply += event.content;
+                        // 流式追加到“当前文本段”；工具调用会打断并新建文本段，从而实现“气泡中间断开”
+                        if (!currentTextP || !bubble.contains(currentTextP)) {
+                            const spinner = bubble.querySelector('.ai-streaming');
+                            if (spinner) spinner.remove();
+                            const stopEl = bubble.querySelector('.ai-stop-inline');
+                            if (stopEl) stopEl.remove();
+                            currentTextP = document.createElement('p');
+                            currentTextP.style.margin = '0';
+                            currentTextP._raw = '';
+                            bubble.appendChild(currentTextP);
+                        }
+                        // 累计整段原始文本后整体渲染：流式 chunk 可能把 **粗体** 拆开，逐块渲染会丢失加粗
+                        currentTextP._raw += event.content;
+                        currentTextP.innerHTML = renderMarkdown(currentTextP._raw);
+                        msgs.scrollTop = msgs.scrollHeight;
+                        break;
+
+                    case 'tool_start':
+                        toolRunning = true;
+                        toolStatuses = [];
+                        showToolIndicator(t('ai.agentExecuting') + ' (' + event.count + ')');
+                        break;
+
+                    case 'tool_result':
+                        updateToolIndicator(event.success ? event.name + ' ✅' : event.name + ' ❌');
+                        if (event.name) renderToolCall(aiMsgId, event);
+                        turnToolResults.push(event); // 收集结果，供落地检测/自检使用
+                        currentTextP = null; // 下一段文本另起 <p>，工具块插在气泡中间
+                        break;
+
+                    case 'tool_end':
+                        hideToolIndicator();
+                        toolRunning = false;
+                        break;
+
+                    case 'plan': // G1：计划模式——渲染计划卡片，展示后自动执行（auto）
+                        fullReply += event.content;
+                        {
+                            const sp = bubble.querySelector('.ai-streaming');
+                            if (sp) sp.remove();
+                            const stopEl2 = bubble.querySelector('.ai-stop-inline');
+                            if (stopEl2) stopEl2.remove();
+                            // 计划卡片
+                            const planCard = document.createElement('div');
+                            planCard.className = 'ai-plan-card';
+                            planCard.innerHTML = '<div class="ai-plan-head"><i class="fas fa-list-check"></i> ' + t('ai.planTitle') + '</div><div class="ai-plan-body">' + renderMarkdown(event.content) + '</div>';
+                            bubble.appendChild(planCard);
+                            // auto 模式：仅展示计划，自动继续执行（无按钮）
+                            const autoNote = document.createElement('div');
+                            autoNote.className = 'ai-plan-auto-note';
+                            autoNote.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> ' + t('ai.planAutoNote');
+                            bubble.appendChild(autoNote);
+                            msgs.scrollTop = msgs.scrollHeight;
+                        }
+                        break;
+
+                    case 'error':
+                        hadError = true;
+                        hideToolIndicator();
+                        const sp = bubble.querySelector('.ai-streaming');
+                        if (sp) sp.remove();
+                        const st = bubble.querySelector('.ai-stop-inline');
+                        if (st) st.remove();
+                        bubble.insertAdjacentHTML('beforeend', '<p style="color:var(--danger)"><i class="fas fa-circle-exclamation"></i> ' + escapeHtml(event.content) + '</p>');
+                        break;
+
+                    // 'done' — 自然结束，不处理
+                }
+            }
+
+            // 保存 AI 回复到历史
+            aiHistory.push({ role: 'assistant', content: fullReply });
+            saveAIContext();
+
+            // 渲染最终内容（含复制按钮）
+            // 不整体清空气泡：工具调用块已穿插在气泡内，整体清空会冲掉它们。
+            // 若本轮已发生错误，错误信息已在 case 'error' 写入气泡，保持原样，禁止清空/覆盖。
+            if (hadError) {
+                // 保留已显示的错误提示与工具块
+            } else {
+                const stopEl = bubble.querySelector('.ai-stop-inline');
+                if (stopEl) stopEl.remove();
+                const oldFoot = bubble.querySelector('.ai-msg-footer');
+                if (oldFoot) oldFoot.remove();
+                // Bug 修复：计划模式 auto 的"自动执行中"spinner 结束时移除（防圈圈一直转）
+                const planAutoNote = bubble.querySelector('.ai-plan-auto-note');
+                if (planAutoNote) planAutoNote.remove();
+
+                // ===== 引用锚点 + 自检闸门（无需用户逐条验算）=====
+                // 1) 把未出现在工具返回中的氨基酸序列串标 ⚠（抓住“凭记忆默写/抄错”这类错）
+                // 2) 自检：文本声称某列“100%/完全保守”但工具返回并非如此时，给出提醒
+                const corpus = collectGroundedCorpus(turnToolResults,
+                    (typeof proteins !== 'undefined' ? proteins.map(p => (p.sequence || '')) : []));
+                bubble.querySelectorAll('p').forEach(p => {
+                    if (p._raw != null && p._raw !== '') {
+                        p.innerHTML = renderMarkdownGrounded(p._raw, corpus);
+                    }
+                });
+                const warnings = runSelfCheck(fullReply, turnToolResults);
+                if (turnToolResults.length > 0 || warnings.length > 0) {
+                    const note = document.createElement('div');
+                    note.className = 'ai-grounding-note';
+                    let html = '<i class="fas fa-shield-halved"></i> ';
+                    if (turnToolResults.length > 0) html += '本回答引用了 ' + turnToolResults.length + ' 次工具结果';
+                    if (warnings.length > 0) {
+                        html += (turnToolResults.length > 0 ? '；' : '') +
+                            '<span class="ai-grounding-warn"><i class="fas fa-triangle-exclamation"></i> 自检发现 ' + warnings.length + ' 处可能与工具返回不符：' +
+                            escapeHtml(warnings.join('；')) + '</span>';
+                    }
+                    note.innerHTML = html;
+                    const footer = bubble.querySelector('.ai-msg-footer');
+                    if (footer) footer.before(note); else bubble.appendChild(note);
+                }
+
+                // 既无文本也无工具块时显示空回复提示
+                if (!fullReply && !bubble.querySelector('.ai-tool-block')) {
+                    bubble.innerHTML = '<p style="color:var(--muted)"><i class="fas fa-info-circle"></i> ' + t('ai.noResponse') + '</p>';
+                }
+                // 流式文本已写入气泡；仅确保复制按钮存在（消息已 push 进 aiHistory，用最后索引）
+                if (!bubble.querySelector('.ai-msg-footer')) {
+                    const lastIdx = aiHistory.length - 1;
+                    bubble.insertAdjacentHTML('beforeend', '<div class="ai-msg-footer"><button onclick="copyAIMsg(' + lastIdx + ')" title="复制"><i class="fas fa-copy"></i></button></div>');
+                }
+            }
+
+    } catch (err) {
+        if (err.name === 'AbortError') {
+            // 用户取消 — 保留已生成内容，追加停止提示（如果有内容的话）
+            const bubble = document.querySelector('#' + aiMsgId + ' .ai-msg-bubble');
+            const existingP = bubble.querySelector('p');
+            if (existingP && !existingP.classList.contains('ai-streaming') && existingP.textContent.trim()) {
+                bubble.innerHTML += '<p style="color:var(--warn);margin-top:6px;font-size:12px"><i class="fas fa-ban"></i> ' + t('ai.stopped') + '</p>';
+            } else {
+                bubble.innerHTML = '<p style="color:var(--warn)"><i class="fas fa-ban"></i> ' + t('ai.stopped') + '</p>';
+            }
+        } else {
+            const bubble = document.querySelector('#' + aiMsgId + ' .ai-msg-bubble');
+            const sp = bubble.querySelector('.ai-streaming');
+            if (sp) sp.remove();
+            const stp = bubble.querySelector('.ai-stop-inline');
+            if (stp) stp.remove();
+            bubble.insertAdjacentHTML('beforeend', `<p style="color:var(--danger)"><i class="fas fa-circle-exclamation"></i> ${escapeHtml(err.message)}</p>`);
+            console.error('[AI]', err);
+        }
+    } finally {
+        currentAIController = null;
+        sendBtn.disabled = false;
+        input.focus();
+    }
+}
+
+// 停止 AI 生成
+function stopAI() {
+    if (currentAIController) {
+        currentAIController.abort();
+        currentAIController = null;
+    }
+}
+
+// 复制最后一条 AI 回复到剪贴板
+function copyAIMsg(idx) {
+    // 复制指定索引的 AI 消息（修复：原 copyLastAI 无论点哪个气泡都复制最后一条）
+    if (idx === undefined || idx < 0 || idx >= aiHistory.length) return;
+    const m = aiHistory[idx];
+    if (!m || m.role !== 'assistant') return;
+    navigator.clipboard.writeText(m.content).then(() => {
+        showToast(t('ai.copySuccess'), 'success');
+    }).catch(() => {
+        showToast(t('ai.copyFail'), 'error');
+    });
+}
+
+function copyLastAI() {
+    for (let i = aiHistory.length - 1; i >= 0; i--) {
+        if (aiHistory[i].role === 'assistant') {
+            navigator.clipboard.writeText(aiHistory[i].content).then(() => {
+                showToast(t('ai.copySuccess'), 'success');
+            }).catch(() => {
+                showToast(t('ai.copyFail'), 'error');
+            });
+            return;
+        }
+    }
+}
+
+function escapeHtml(s) {
+    if (!s) return '';
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+// ====== Agent Tool Indicator ======
+function showToolIndicator(text) {
+    const indicator = document.getElementById('ai-tool-indicator');
+    const textEl = document.getElementById('ai-tool-text');
+    if (indicator && textEl) {
+        indicator.style.display = 'flex';
+        textEl.textContent = text || '执行操作...';
+    }
+}
+
+function updateToolIndicator(text) {
+    const textEl = document.getElementById('ai-tool-text');
+    if (textEl) {
+        textEl.textContent = text || '执行操作...';
+    }
+}
+
+function hideToolIndicator() {
+    const indicator = document.getElementById('ai-tool-indicator');
+    if (indicator) {
+        indicator.style.display = 'none';
+    }
+}
+
+// ====== Agent Tool Call Log（L1 透明化：持久、可读、默认折叠） ======
+// 每次工具调用独立成一个 .ai-tool-block，按“当前位置”穿插进气泡：
+// 调用点在哪，块就插在哪（appendChild 到气泡末尾；text 事件在收到工具结果后
+// 把 currentTextP 置空、下一段文本另起 <p> 接到块之后），天然实现“气泡中间断开”。
+// 不再用单一 .ai-tool-log 容器——旧版容器在首次 tool_start 即固定位置，模型“先想后答”
+// （先调工具、后写正文）时容器永远停在气泡最顶，所有工具块堆到顶部，违背穿插意图。
+function ensureToolLog(wrapperId) {
+    // 保留签名兼容旧测试；新渲染不再依赖容器。
+    const wrapper = document.getElementById(wrapperId);
+    if (!wrapper) return null;
+    return wrapper.querySelector('.ai-msg-bubble') || wrapper;
+}
+
+function renderToolCall(wrapperId, ev) {
+    const wrapper = document.getElementById(wrapperId);
+    if (!wrapper || !ev || !ev.name) return;
+    const host = wrapper.querySelector('.ai-msg-bubble') || wrapper;
+    const success = ev.success !== false;
+    const isQuery = ev.name.startsWith('get') ||
+        (typeof TOOL_REGISTRY !== 'undefined' && TOOL_REGISTRY[ev.name] && (TOOL_REGISTRY[ev.name].description || '').startsWith('[READ-ONLY]'));
+    const barColor = isQuery ? 'var(--accent)' : 'var(--warn)';
+    const dotColor = success ? '#2e9e6b' : 'var(--danger)';
+    const args = ev.args || {};
+    const argsStr = Object.keys(args).map(k => k + '=' + JSON.stringify(args[k])).join(', ');
+    let summary = '';
+    if (!success && ev.error) summary = String(ev.error);
+    else if (ev.result && ev.result.message) summary = String(ev.result.message);
+    else if (ev.result && ev.result.data) summary = '✓ 返回数据';
+    else summary = success ? '✓' : '✗';
+    let detail = '';
+    try { detail = JSON.stringify({ args: args, result: ev.result || (ev.error ? { error: ev.error } : null) }, null, 2); }
+    catch (e) { detail = String(ev.result); }
+    const block = document.createElement('div');
+    block.className = 'ai-tool-block';
+    // max-width:100% + min-width:0 + overflow-wrap:anywhere：防止长函数签名撑破气泡（Bug 1 真因）
+    block.style.cssText = 'border:0.5px solid var(--border); border-left:3px solid ' + barColor + '; border-radius:8px; padding:6px 10px; margin:6px 0; font-size:12px; background:var(--card2); max-width:100%; min-width:0; box-sizing:border-box; overflow:hidden;';
+    const shown = summary.length > 90 ? summary.slice(0, 90) + '…' : summary;
+    block.innerHTML =
+        '<div style="display:flex; align-items:center; gap:8px; cursor:pointer; min-width:0;" onclick="var d=this.nextElementSibling; d.style.display = (d.style.display===\'none\') ? \'block\' : \'none\';">' +
+            '<span style="width:8px; height:8px; border-radius:50%; background:' + dotColor + '; flex:0 0 auto;"></span>' +
+            '<span style="font-family:var(--font-mono); color:var(--fg2); flex:1 1 auto; min-width:0; overflow-wrap:anywhere; word-break:break-word;">' + escapeHtml(ev.name) + '(' + escapeHtml(argsStr) + ')</span>' +
+            '<span style="color:var(--muted); margin-left:auto; text-align:right; max-width:60%; flex:0 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + escapeHtml(shown) + '</span>' +
+        '</div>' +
+        '<pre style="display:none; margin:6px 0 0; padding:8px; background:var(--bg); border-radius:6px; overflow:auto; font-size:11px; color:var(--fg2); white-space:pre-wrap; overflow-wrap:anywhere; word-break:break-word; max-width:100%; box-sizing:border-box; max-height:220px;">' + escapeHtml(detail) + '</pre>';
+    // 穿插到当前位置：追加到气泡末尾。配合 text 事件“工具结果后 currentTextP 置空→另起 <p>”，
+    // 顺序自然正确（文本先于工具 / 工具先于文本 都正确交织，不会堆到顶部）。
+    const footer = host.querySelector('.ai-msg-footer');
+    if (footer) footer.before(block);
+    else host.appendChild(block);
+}
+
+// 轻量 Markdown：转义 + 换行 + **粗体** / *斜体*。
+// 必须在“整段累计文本”上渲染，不能逐流式 chunk 渲染——否则 **粗体** 被拆到两个 chunk 时正则匹配不到闭合 **，加粗失效。
+function renderMarkdown(raw) {
+    return String(raw)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/\n/g, '<br>')
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*(.+?)\*/g, '<em>$1</em>');
+}
+
+// ====== 引用锚点 / 自检闸门（无需用户逐条验算）======
+// 设计分界：可机械判定的操作（抄序列、求均值、查列号）交给代码；
+// 不可判定的生物学判断留给模型/用户。这里收口“最可能抄错”的两类：
+//   - 氨基酸序列串若未出现在任何工具返回（或已加载序列）中 → 标 ⚠（模型臆测/默写错误）
+//   - 文本声称某列 100%/完全保守，但工具返回该列 identity<100 → 自检提醒
+const _AA_RUN = /[ACDEFGHIKLMNPQRSTVWY]{6,}/g;
+const _AA_NAMES = ['ALA','ARG','ASN','ASP','CYS','GLN','GLU','GLY','HIS','ILE','LEU','LYS','MET','PHE','PRO','SER','THR','TRP','TYR','VAL','ALANINE','ARGININE','ASPARAGINE','ASPARTIC','CYSTEINE','GLUTAMINE','GLUTAMIC','GLYCINE','HISTIDINE','ISOLEUCINE','LEUCINE','LYSINE','METHIONINE','PHENYLALANINE','PROLINE','SERINE','THREONINE','TRYPTOPHAN','TYROSINE','VALINE'];
+const _AA_NAME_SET = new Set(_AA_NAMES);
+function _isAAResidueName(s) { return _AA_NAME_SET.has(String(s).toUpperCase()); }
+
+// 汇总本轮所有工具返回，构建“已落地的真实数据”语料（用于子串比对）
+function collectGroundedCorpus(turnToolResults, extraSeqs) {
+    const parts = [];
+    if (turnToolResults && turnToolResults.length) {
+        for (const t of turnToolResults) {
+            const r = t && t.result;
+            if (!r) continue;
+            if (r.message) parts.push(String(r.message));
+            if (r.data) {
+                const d = r.data;
+                if (typeof d.sequence === 'string') parts.push(d.sequence);
+                if (typeof d.refSeq === 'string') parts.push(d.refSeq);
+                try { parts.push(JSON.stringify(d)); } catch (e) { /* ignore */ }
+            }
+        }
+    }
+    if (extraSeqs && extraSeqs.length) {
+        for (const s of extraSeqs) if (s) parts.push(s);
+    }
+    return parts.join('\n');
+}
+
+// 接地版 Markdown：在 renderMarkdown 基础上，把未落地的氨基酸序列串标 ⚠
+function renderMarkdownGrounded(raw, corpus) {
+    let html = String(raw || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/\n/g, '<br>')
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*(.+?)\*/g, '<em>$1</em>');
+    html = html.replace(_AA_RUN, (m) => {
+        if (_isAAResidueName(m)) return m;                  // 氨基酸名（如 ALANINE）不算序列
+        if (corpus && corpus.indexOf(m) >= 0) return m;      // 出现在工具返回/已加载序列中 → 已落地
+        return '<span class="ai-ungrounded" title="未在工具返回中找到此序列，可能为模型臆测或默写错误，请核对原始数据">⚠ ' + m + '</span>';
+    });
+    return html;
+}
+
+// 自检：文本声称某列 100%/完全保守，但工具返回该列 identity<100 → 返回提醒
+function runSelfCheck(raw, turnToolResults) {
+    const warnings = [];
+    if (!raw || !turnToolResults || !turnToolResults.length) return warnings;
+    const consFacts = [];
+    for (const t of turnToolResults) {
+        const r = t && t.result;
+        if (!r || !r.data || !Array.isArray(r.data.columns)) continue;
+        const d = r.data;
+        const map = {};
+        for (const c of d.columns) {
+            if (c && typeof c.col === 'number' && typeof c.refIdentity === 'number') map[c.col] = c.refIdentity;
+        }
+        if (d.start != null && d.end != null) consFacts.push({ start: d.start, end: d.end, map });
+    }
+    if (!consFacts.length) return warnings;
+    const re = /第\s*(\d+)\s*列|column\s*(\d+)/gi;
+    let m;
+    while ((m = re.exec(raw)) !== null) {
+        const col = parseInt(m[1] || m[2], 10);
+        const ctx = raw.slice(Math.max(0, m.index - 25), m.index + 45);
+        if (!/100%|完全保守|fully conserved|completely conserved/i.test(ctx)) continue;
+        let known = null;
+        for (const f of consFacts) {
+            if (col >= f.start && col <= f.end) { known = f.map[col]; break; }
+        }
+        if (known != null && known < 100) {
+            warnings.push('第' + col + '列 工具返回 identity=' + known + '%，但回答称其“100%/完全保守”');
+        }
+    }
+    // 区间声明自检：捕获“列 a-b 全部 100% / 完全保守 / fully conserved”并核对区间内每一列。
+    // 触发案例（2026-08-01 实测）：AI 声称“YEGGGCRFLRY（列 705–714，全部 100%）”，
+    // 实际 705/706/711 列仅 67% —— 单列正则抓不到，必须按区间核对。
+    // 防误报：声明必须紧跟区间本身（修饰该区间），且排除“平均 xxx%”均值描述
+    // （2026-08-01 实测误报：AI 写“列 665-757 平均同一性 84%；…Cys（列 710、717）等残基完全一致”，
+    //  旧逻辑把远处修饰 710/717 的“完全一致”错误归因到 665-757 → 误报。现在只读区间之后的紧邻文本。）
+    const reRange = /(?:第)?\s*(\d{2,4})\s*[-–—~至到]\s*(\d{2,4})\s*列|(?:列|columns?)\s*(\d{2,4})\s*[-–—~至到]\s*(\d{2,4})/gi;
+    let mr;
+    while ((mr = reRange.exec(raw)) !== null) {
+        const a = parseInt(mr[1] || mr[3], 10);
+        const b = parseInt(mr[2] || mr[4], 10);
+        if (!(a > 0 && b > 0 && b >= a)) continue;
+        // 只取区间之后的紧邻文本（≤45 字符）作为声明判定区
+        const tailStart = mr.index + mr[0].length;
+        const tail = raw.slice(tailStart, tailStart + 45);
+        // 均值描述（“平均 xxx%”）不是“区间全部 100%”声明 → 跳过
+        if (/平均|均值|mean|average|identity\s*=\s*\d+\s*%|identity\s*\d+\s*%/i.test(tail)) continue;
+        if (!/100\s*%|完全保守|完全一致|全部保守|fully conserved|completely conserved|all conserved/i.test(tail)) continue;
+        // 若区间内任意已知列 identity < 100 → 提醒（附具体列清单）
+        const badCols = [];
+        for (const f of consFacts) {
+            for (const [c, v] of Object.entries(f.map)) {
+                const ci = parseInt(c, 10);
+                if (ci >= a && ci <= b && v < 100) badCols.push(ci + '列=' + v + '%');
+            }
+        }
+        if (badCols.length > 0) {
+            warnings.push('区间列 ' + a + '-' + b + ' 被称“全部 100%”，但工具返回 ' + badCols.slice(0, 6).join('、') + (badCols.length > 6 ? ' 等 ' + badCols.length + ' 处' : ''));
+        }
+    }
+    return warnings;
+}
+
+(function() {
+    // file:// 等 opaque origin 下 localStorage 会抛 SecurityError，必须逐个 try，避免一处失败中断整体初始化
+    try {
+        const saved = localStorage.getItem('proteinviz-theme');
+        if (saved === 'light') {
+            document.documentElement.setAttribute('data-theme', 'light');
+            const btnTheme = document.getElementById('btn-theme');
+            if (btnTheme) {
+                const icon = btnTheme.querySelector('i');
+                if (icon) icon.className = 'fas fa-sun';
+            }
+        }
+    } catch (e) { /* file:// 下忽略主题持久化 */ }
+    // i18n 初始化（内部已 try/catch localStorage）
+    try { i18nInit(); } catch (e) { console.error('[init] i18nInit failed:', e); }
+    // 恢复 AI 对话历史
+    try { loadAIContext(); } catch (e) { console.error('[init] loadAIContext failed:', e); }
+    // 侧边栏拖拽变宽 (#21) —— 独立 try，避免其异常中断后续初始化
+    try { initResizeHandles(); } catch (e) { console.error('[init] initResizeHandles failed:', e); }
+    // BUG-FEATURE：首次访问弹出欢迎引导
+    try { maybeShowWelcome(); } catch (e) { console.error('[init] maybeShowWelcome failed:', e); }
+})();
+/* 首次渲染完成后恢复过渡 */
+requestAnimationFrame(() => requestAnimationFrame(() => {
+    document.documentElement.classList.remove('no-transitions');
+}));
+</script>
+
+</body>
+</html>
