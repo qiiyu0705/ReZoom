@@ -5385,6 +5385,9 @@ class ProteinViewer {
                 // 几何裁剪：把特征区间与可见区域求交，逐段绘制（M-13）
                 const segs = getVisibleSegments(protein.accession, f.start, f.end);
                 let visX0 = Infinity, visX1 = -Infinity, anyVisible = false;
+                // 注意：isFiltered 须定义在 segs 循环【外】——条内特征名 drawFeatureNameLabel
+                // 在该循环外调用（2026-08-30 修复：原先定义在 segs 循环内导致 ReferenceError）
+                const isFiltered = featureFilter.length > 0 && !featureMatchesFilter(f);
                 for (const [segS, segE] of segs) {
                 const x1 = this._residueToX(protein, segS - 1);
                 const x2 = this._residueToX(protein, segE);
@@ -5396,7 +5399,6 @@ class ProteinViewer {
                 const color = getFeatureColor(f);
                 const isHov = this.hoveredHit?.pIdx === pIndex && this.hoveredHit?.feature === f;
                 const isSel = this._selectedFeatHit?.pIdx === pIndex && this._selectedFeatHit?.feature === f;
-                const isFiltered = featureFilter.length > 0 && !featureMatchesFilter(f);
                 const fillColor = isFiltered ? color + '22' : (isHov || isSel ? color : color + 'cc');
                 ctx.fillStyle = fillColor;
                 this._roundRect(ctx, x1, ly, fw, TL.REGION_H, 5);
