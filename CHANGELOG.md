@@ -95,6 +95,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `parseUniProtJSON` 回路、恶意 color（`<script>` / `javascript:`）丢弃、`loadManualFeatures` 往返，
   全部 PASS。**回归套件 18 → 19 套、断言 455 → 480**（README 已同步）。
 
+### Fixed (2026-08-30) — v1.1.1 补丁 4：完整快照无法导入（长期存在，非本次改动引入）
+- **症状**：保存的 `rezoom_snapshot.json`（完整快照）拖入后不导入，提示「跳过无 accession 的条目」。
+- **根因**：`exportSnapshot` 用 `JSON.stringify(snapshot, null, 2)` 保存**带缩进的美化 JSON**（`{` 后换行），
+  而导入检测 `fetch.js` 原判定为 `content.startsWith('{"version":')`——**只匹配压缩格式**，美化快照
+  永远匹配不上 → 掉进普通 JSON 分支 → `parseUniProtJSON` 解析出空 accession →
+  `addProtein` 报「跳过无 accession 的条目」。此前未暴露是因为快照导入功能一直没被实际使用。
+- **修复**：JSON 拖入统一解析后按**结构**判定而非字符串前缀——
+  `manual_features`（带 `format` 标记）→ **快照**（`proteins` 数组且无 `format` 标记）→ 其余按
+  UniProt JSON 处理；压缩与缩进两种格式均兼容。
+- **验证**：`regress_ws_export.js` 补 4 条断言——pretty 美化快照与压缩快照各导入一次，
+  `proteins` 均恢复为 2 条且 accession 正确，全部 PASS。**断言 480 → 484**，README 已同步。
+
 ### Fixed (2026-08-29) — UI/UX 修复批次 A + B1（开源前）
 
 全部经逐处读上下文复核后实施（子代理初筛结论已校正）：

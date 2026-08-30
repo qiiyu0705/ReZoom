@@ -149,10 +149,45 @@ setTimeout(() => {
       const evilF = w.eval(`proteins.find(p => p.accession === 'MFTGT').features.find(f => f.type === 'Evil color')`);
       check('loadManualFeatures 恶意 color 被忽略', !!evilF && evilF.color === undefined);
 
+      // ---- 快照导入（修复 startsWith('{"version":') 判定盲区：pretty 美化格式此前永远掉进 UniProt 分支）----
+      w.eval(`
+        window.__snapObj = { version: 1, proteins: [ {accession:'SNAP1',name:'S1',sequence:'MKTAYIAKQRQISFVKSHFSRQLEERLGLIEVQAPILSRVGDGTQDNLSGAEKAVQVKVKALPDAVKEKMKTA',features:[]}, {accession:'SNAP2',name:'S2',sequence:'MKTAYIAKQRQISFVKSHFSRQLEERLGLIEVQAPILSRVGDGTQDNLSGAEKAVQVKVKALPDAVKEKMKTA',features:[]} ], alignmentData: {}, sequenceAlignment: {}, alignmentState: 'none' };
+        window.__snapPretty = JSON.stringify(window.__snapObj, null, 2);
+        window.__snapCompact = JSON.stringify(window.__snapObj);
+      `);
+      const fPretty = new w.File([w.eval('window.__snapPretty')], 'snap.json', { type: 'application/json' });
+      w.handleFiles([fPretty]);
+
       console.log('工作序列 JSON 导出/导入回归测试完成。');
     } catch (e) {
       console.error('FATAL:', e);
       process.exitCode = 1;
     }
   }, 600);
+
+  // 快照经 FileReader 异步读取 —— 延迟检查 pretty 导入结果，再触发压缩格式导入
+  setTimeout(() => {
+    try {
+      const w = window;
+      check('快照导入（pretty 美化格式）：proteins 恢复为 2 条', w.eval('proteins.length') === 2);
+      check('快照导入（pretty）：accession 正确', w.eval('proteins[0].accession') === 'SNAP1' && w.eval('proteins[1].accession') === 'SNAP2');
+      const fCompact = new w.File([w.eval('window.__snapCompact')], 'snap2.json', { type: 'application/json' });
+      w.handleFiles([fCompact]);
+    } catch (e) {
+      console.error('FATAL:', e);
+      process.exitCode = 1;
+    }
+  }, 900);
+
+  setTimeout(() => {
+    try {
+      const w = window;
+      check('快照导入（压缩格式）：proteins 恢复为 2 条', w.eval('proteins.length') === 2);
+      check('快照导入（压缩格式）：accession 正确', w.eval('proteins[0].accession') === 'SNAP1');
+      console.log('快照导入回归完成（pretty + 压缩）。');
+    } catch (e) {
+      console.error('FATAL:', e);
+      process.exitCode = 1;
+    }
+  }, 1200);
 }, 300);

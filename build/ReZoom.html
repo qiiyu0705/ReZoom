@@ -2478,12 +2478,27 @@ function handleFiles(fileList) {
                         showToast(t('toast.snapshotInvalid') + ' ' + e.message, 'error');
                     }
                 } else if (ext === 'json') {
-                    let isManual = false;
-                    try {
-                        const test = JSON.parse(content);
-                        isManual = test && test.format === 'ProteinViz_manual_features';
-                    } catch(e) {}
-                    if (isManual && loadManualFeatures(content)) {
+                    // JSON 统一解析后按结构判定类型（2026-08-30 修复快照无法导入）：
+                    // 原快照判定 content.startsWith('{"version":') 只匹配压缩 JSON，而 exportSnapshot
+                    // 保存的是 pretty-printed（null,2 缩进，`{` 后是换行）→ 完整快照永远掉进普通 JSON
+                    // 分支，被 parseUniProtJSON 解析出空 accession 触发「跳过无 accession 的条目」。
+                    // 改为结构判定：manual_features（带 format 标记）→ 快照（proteins 数组且无 format
+                    // 标记）→ 其余按 UniProt JSON 处理；压缩与缩进格式均兼容。
+                    let parsed = null;
+                    try { parsed = JSON.parse(content); } catch (e) {}
+                    const isManual = parsed && parsed.format === 'ProteinViz_manual_features';
+                    const isSnapshot = parsed && !parsed.format && Array.isArray(parsed.proteins);
+                    if (isSnapshot) {
+                        try {
+                            // H-B：接入号/名称清洗与 XSS 拦截已在 applySnapshotState 内部完成
+                            if (applySnapshotState(parsed)) {
+                                loadedFiles.push({ name: file.name, type: 'snapshot', accessions: parsed.proteins.map(p => p.accession) });
+                                showToast('✅ ' + t('toast.snapshotLoaded') + ' (' + parsed.proteins.length + L(' 条)', ' proteins)'), 'success');
+                            }
+                        } catch (e) {
+                            showToast(t('toast.snapshotInvalid') + ' ' + e.message, 'error');
+                        }
+                    } else if (isManual && loadManualFeatures(content)) {
                         loadedFiles.push({ name: file.name, type: 'manual-features', accessions: [] });
                         showToast(t('toast.manualFeatLoaded'), 'success');
                     } else {
