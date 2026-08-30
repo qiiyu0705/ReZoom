@@ -9017,15 +9017,18 @@ function exportPNGCore(opts) {
     const exportScope = opt.exportScope === 'viewport' ? 'viewport' : 'full';
     if (applyDel) {
         if (exportScope === 'viewport') {
-            // 当前视图：保持滚动位置，宽度=闭合后可见窗口列数（消除末端留白、视口外残基不渲染）
-            let maxCols = 1, maxLeft = 0;
+            // 当前视图：保持用户滚动位置（exportPanX 保持 98 行的 viewer.panX，不再覆盖）。
+            // 修复（2026-08-30）：原先 maxLeft 取自"可见列数最大的蛋白"，多蛋白比对中带 offset 的
+            // 蛋白 visStart 会被截成 0 → leftClosed=0 → exportPanX=0，导出跑回序列最左端；
+            // 且宽度下限 800 会把视图截成窄竖条。现改为：宽度 = 各蛋白闭合后可见窗口列数的最大，
+            // 下限取画布宽度（与屏幕一致）。
+            let maxCols = 1;
             for (const p of proteins) {
                 const ev = exportClosedViewportExtent(p);
-                if (ev.cols > maxCols) { maxCols = ev.cols; maxLeft = ev.leftClosed; }
+                if (ev.cols > maxCols) maxCols = ev.cols;
             }
-            exportPanX = maxLeft * viewer.ppr;
             const vW = TL.LEFT_MARGIN + maxCols * viewer.ppr + 20;
-            totalW = Math.max(vW, 800);
+            totalW = Math.max(vW, viewer.W);
         } else {
             exportPanX = 0;
             let maxCols = 1;
