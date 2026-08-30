@@ -495,22 +495,31 @@ function exportWorkingSeqJSON(acc) {
     const p = acc ? proteins.find(x => x.accession === acc) : null;
     const target = p || proteins.find(x => x.isWorkingSeq);
     if (!target) { showToast(t('toast.noWSExport'), 'warn'); return; }
+    // UniProt 特征格式（primaryAccession + location.value），与拖入的 UniProt JSON / sample_data/*.json
+    // 同构，导出后可直接拖回 ReZoom 或交给其他工具处理。附加 ReZoom 扩展字段：
+    //   color            自定义颜色（严格 hex，导入侧 parseUniProtJSON 同样校验后透传）
+    //   replacedWith/From 替换标注（featureHasXss 覆盖，可安全往返）
+    // 注意：insertSeq/tagPos 属于序列编辑操作（工作序列 _mods 模型），不属于特征注释，不在此导出——
+    // 工作序列完整恢复请用快照 JSON；本文件定位是「特征注释交换格式」。
     const data = {
-        format: 'ProteinViz_manual_features',
-        version: 1,
-        proteins: [{
-            accession: target.accession,
-            name: target.name,
-            sequence: target.sequence,
-            features: target.features.filter(f => f.manual).map(f => ({
-                type: f.type, start: f.start, end: f.end,
-                description: f.description,
-                replacedWith: f.replacedWith,
-                replacedFrom: f.replacedFrom,
-                insertSeq: f.insertSeq,
-                tagPos: f.tagPos,
-            })),
-        }]
+        entryType: 'ReZoom working sequence features',
+        primaryAccession: target.accession,
+        features: target.features.filter(f => f.manual).map(f => {
+            const feat = {
+                type: f.type,
+                location: {
+                    start: { value: f.start, modifier: 'EXACT' },
+                    end: { value: f.end, modifier: 'EXACT' }
+                },
+                description: f.description || ''
+            };
+            if (f.color && /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(f.color)) feat.color = f.color;
+            if (f.replacedWith) {
+                feat.replacedWith = f.replacedWith;
+                if (f.replacedFrom) feat.replacedFrom = f.replacedFrom;
+            }
+            return feat;
+        })
     };
     downloadText(JSON.stringify(data, null, 2), target.accession + '.json', 'application/json');
     showToast(t('toast.wsExported') + ' ' + target.accession + '.json', 'success');

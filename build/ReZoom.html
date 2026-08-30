@@ -1445,6 +1445,10 @@ function parseUniProtJSON(text) {
     try {
         const data = typeof text === 'object' ? text : JSON.parse(text);
         const accession = data.primaryAccession || '';
+        // ReZoom 扩展字段透传（UniProt 官方响应无这些字段，仅 ReZoom 导出的文件携带）：
+        //   color —— 自定义颜色，严格 hex 校验（getFeatureColor 同规则），非法值丢弃防注入
+        //   replacedWith/replacedFrom —— 替换标注（featureHasXss 已覆盖这两个字段）
+        const HEX = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
         const features = (data.features || [])
             .filter(f => !SKIP_FEATURE_TYPES.has(f.type))
             .filter(f => { if (featureHasXss(f)) { console.warn('[parseUniProtJSON] 丢弃含可疑脚本的特征:', f.type); return false; } return true; })
@@ -1457,6 +1461,9 @@ function parseUniProtJSON(text) {
             evidences: f.evidences || [],
             ligand: f.ligand || null,
             featureCrossReferences: f.featureCrossReferences || [],
+            color: (typeof f.color === 'string' && HEX.test(f.color)) ? f.color : '',
+            replacedWith: f.replacedWith || '',
+            replacedFrom: f.replacedFrom || '',
             category: categorizeFeature({ type: f.type, start: f.location?.start?.value || 1, end: f.location?.end?.value || f.location?.start?.value || 1 }),
         }));
         return { accession, features };
@@ -2047,22 +2054,31 @@ function exportWorkingSeqJSON(acc) {
     const p = acc ? proteins.find(x => x.accession === acc) : null;
     const target = p || proteins.find(x => x.isWorkingSeq);
     if (!target) { showToast(t('toast.noWSExport'), 'warn'); return; }
+    // UniProt 特征格式（primaryAccession + location.value），与拖入的 UniProt JSON / sample_data/*.json
+    // 同构，导出后可直接拖回 ReZoom 或交给其他工具处理。附加 ReZoom 扩展字段：
+    //   color            自定义颜色（严格 hex，导入侧 parseUniProtJSON 同样校验后透传）
+    //   replacedWith/From 替换标注（featureHasXss 覆盖，可安全往返）
+    // 注意：insertSeq/tagPos 属于序列编辑操作（工作序列 _mods 模型），不属于特征注释，不在此导出——
+    // 工作序列完整恢复请用快照 JSON；本文件定位是「特征注释交换格式」。
     const data = {
-        format: 'ProteinViz_manual_features',
-        version: 1,
-        proteins: [{
-            accession: target.accession,
-            name: target.name,
-            sequence: target.sequence,
-            features: target.features.filter(f => f.manual).map(f => ({
-                type: f.type, start: f.start, end: f.end,
-                description: f.description,
-                replacedWith: f.replacedWith,
-                replacedFrom: f.replacedFrom,
-                insertSeq: f.insertSeq,
-                tagPos: f.tagPos,
-            })),
-        }]
+        entryType: 'ReZoom working sequence features',
+        primaryAccession: target.accession,
+        features: target.features.filter(f => f.manual).map(f => {
+            const feat = {
+                type: f.type,
+                location: {
+                    start: { value: f.start, modifier: 'EXACT' },
+                    end: { value: f.end, modifier: 'EXACT' }
+                },
+                description: f.description || ''
+            };
+            if (f.color && /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(f.color)) feat.color = f.color;
+            if (f.replacedWith) {
+                feat.replacedWith = f.replacedWith;
+                if (f.replacedFrom) feat.replacedFrom = f.replacedFrom;
+            }
+            return feat;
+        })
     };
     downloadText(JSON.stringify(data, null, 2), target.accession + '.json', 'application/json');
     showToast(t('toast.wsExported') + ' ' + target.accession + '.json', 'success');
@@ -7349,14 +7365,17 @@ function saveManualFeatures() {
     for (const p of proteins) {
         for (const f of p.features) {
             if (f.manual) {
-                data.manualFeatures.push({
+                const mf = {
                     accession: p.accession,
                     type: f.type,
                     start: f.start,
                     end: f.end,
                     description: f.description || '',
                     category: f.category,
-                });
+                };
+                // 自定义颜色（严格 hex 才写，与 getFeatureColor 放行规则一致）
+                if (f.color && /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(f.color)) mf.color = f.color;
+                data.manualFeatures.push(mf);
             }
         }
     }
@@ -7418,6 +7437,10 @@ function loadManualFeatures(content) {
                 category: mf.category || categorizeFeature(mf),
                 manual: true,
             };
+            // 自定义颜色回读（严格 hex 校验，非法值忽略；与 getFeatureColor 放行规则一致）
+            if (typeof mf.color === 'string' && /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(mf.color)) {
+                feature.color = mf.color;
+            }
             const dup = p.features.find(ef => ef.manual &&
                 ef.type === feature.type && ef.start === feature.start && ef.end === feature.end);
             if (!dup) p.features.push(feature);

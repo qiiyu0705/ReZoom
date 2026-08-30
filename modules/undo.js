@@ -264,6 +264,10 @@ function parseUniProtJSON(text) {
     try {
         const data = typeof text === 'object' ? text : JSON.parse(text);
         const accession = data.primaryAccession || '';
+        // ReZoom 扩展字段透传（UniProt 官方响应无这些字段，仅 ReZoom 导出的文件携带）：
+        //   color —— 自定义颜色，严格 hex 校验（getFeatureColor 同规则），非法值丢弃防注入
+        //   replacedWith/replacedFrom —— 替换标注（featureHasXss 已覆盖这两个字段）
+        const HEX = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
         const features = (data.features || [])
             .filter(f => !SKIP_FEATURE_TYPES.has(f.type))
             .filter(f => { if (featureHasXss(f)) { console.warn('[parseUniProtJSON] 丢弃含可疑脚本的特征:', f.type); return false; } return true; })
@@ -276,6 +280,9 @@ function parseUniProtJSON(text) {
             evidences: f.evidences || [],
             ligand: f.ligand || null,
             featureCrossReferences: f.featureCrossReferences || [],
+            color: (typeof f.color === 'string' && HEX.test(f.color)) ? f.color : '',
+            replacedWith: f.replacedWith || '',
+            replacedFrom: f.replacedFrom || '',
             category: categorizeFeature({ type: f.type, start: f.location?.start?.value || 1, end: f.location?.end?.value || f.location?.start?.value || 1 }),
         }));
         return { accession, features };

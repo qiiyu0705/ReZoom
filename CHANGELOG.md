@@ -59,6 +59,42 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`searchPubMed` 新增 `detail` 参数（summary / full）**：默认 `summary` 仅走 `esearch` + `esummary`（标题/作者/期刊/年份/DOI，**不含摘要**，最省 E-utilities 额度）；当 AI 需要论文正文细节（核心结论、方法、具体发现）或用户明确要求时，可自主设 `detail="full"`，工具额外用 `efetch`（retmode=xml）抓取每篇摘要(abstract)并解析结构化 AbstractText（含 Label 分段）合并进返回结果。efetch 失败时降级为仅返回元数据并在 message 注明，不影响主流程。
 - **系统提示（ai-assistant.js）与文献工作流（ai-workflows.js）同步**：明确告知 AI 默认 esummary、可在无需用户逐条要求的情况下自主升级到 `detail="full"` 用 efetch 取摘要；文献综述工作流改为索取带摘要的核心结论。
 
+### Fixed (2026-08-30) — v1.1.1 补丁（真实使用崩溃，开源后首个 bug 报告）
+- **`isFiltered` ReferenceError（渲染即崩溃）**：`drawFeatureNameLabel` 使用的 `isFiltered` 被声明在
+  per-segment 内层循环**内**、却在内层循环**外**读取（`viewer.js` _renderTrack）→ 加载任何含可见区域
+  特征的蛋白即抛 `ReferenceError: isFiltered is not defined`，整条轨道渲染中断。根因是 08-29 A4 修复
+  给 `drawFeatureNameLabel` 加 `isFiltered` 参数时未注意作用域（`const` 块级）。修复：把声明提升到
+  外层 lane 循环。
+- **⚠️ 测试盲区教训**：18 套 jsdom 回归全绿却漏掉此 bug——jsdom 的 canvas 是 stub，**覆盖不到真实
+  渲染路径**，渲染期错误必须用真实浏览器验证。已补 `tests/_smoke_render_check.js`（playwright + msedge，
+  `_` 前缀被 gitignore 不入库）：在含 bug 的 build 上精确复现（普通态/过滤态/清除后全部报错），修复版
+  全部 `render-ok`。**今后 rebuild 后建议跑一次该 smoke 再发布。**
+- 发布为 **v1.1.1**（发布仓库 commit `21c029e`，待用户 push + GitHub Release）。
+
+### Fixed (2026-08-30) — v1.1.1 补丁 2：PNG「当前视图」导出不锁定视口（用户试用报告）
+- **症状**：导出 PNG 选「当前视图」时，① 不管滚动到哪都从序列**最左端**开始；② 截出来是**窄竖条**而非画布宽度。
+- **根因（viewer-export.js viewport 分支）**：① `exportPanX = maxLeft * ppr` 里的 `maxLeft` 取自"可见列数最大的蛋白"的 `leftClosed`——多蛋白比对中带 offset 的蛋白 `visStart` 被 `Math.max(0, …)` 截成 0 → `leftClosed=0` → `exportPanX=0`，导出跑回序列起点；② 宽度下限写死 800px，ppr 较大时视口列数不足 800 → 截成竖条。
+- **修复**：viewport 分支不再覆盖 `exportPanX`（保持 `viewer.panX` = 用户滚动位置）；宽度下限改为 `viewer.W`（与画布一致）。
+- **验证（真实浏览器像素级）**：新增 `tests/_smoke_export_viewport.js`——加载 LH1/LH2/LH3 对齐后，以 panX=0 与 panX=中间分别导出并比较离屏 canvas 像素 hash：修复前两次 hash **完全相同**（bug 复现：视口未锁定）+ 宽 800 < 画布 1119；修复后 hash 不同且宽 = 1119（PASS）。18 套 jsdom 回归（含 `regress_export_closure`）全绿。
+- 发布仓库 commit `6d2c02d`（本地领先远端 2 提交，待统一 push + Release v1.1.1）。
+
+### Fixed (2026-08-30) — v1.1.1 补丁 3：工作序列 JSON 导出改为 UniProt 特征形式 + 自定义颜色往返（用户试用报告）
+- **症状**：工作序列「导出 JSON」产出的是 `ProteinViz_manual_features` 快照格式，而非标准 UniProt 特征
+  JSON 形式；且自定义特征/标签的**自定义颜色**（`f.color`）没有包含在导出内容里。
+- **修复**：
+  - `exportWorkingSeqJSON`（clone.js）改为 **UniProt 特征格式**（`entryType` + `primaryAccession` +
+    `features[].location.start/end.value`），与拖入的 UniProt JSON / `sample_data/*.json` 同构，
+    导出文件可直接拖回 ReZoom 或交其他工具处理；携带自定义颜色 `color` 与替换标注
+    `replacedWith/replacedFrom`。`insertSeq/tagPos` 属于序列编辑操作（工作序列 `_mods` 模型）而非
+    特征注释，不在该文件导出——工作序列完整恢复仍用快照 JSON。
+  - `parseUniProtJSON`（undo.js）透传 `color`（严格 hex 校验，非法值丢弃防注入）与
+    `replacedWith/replacedFrom`（`featureHasXss` 已覆盖）；UniProt 官方响应无这些字段，不受影响。
+  - 特征面板 `saveManualFeatures` / `loadManualFeatures`（viewer-features.js）同样支持 `color`
+    往返（写入与读回均做严格 hex 校验）。
+- **验证**：新增正式回归 `tests/regress_ws_export.js`（25 断言）：导出格式结构、color/替换标注导出、
+  `parseUniProtJSON` 回路、恶意 color（`<script>` / `javascript:`）丢弃、`loadManualFeatures` 往返，
+  全部 PASS。**回归套件 18 → 19 套、断言 455 → 480**（README 已同步）。
+
 ### Fixed (2026-08-29) — UI/UX 修复批次 A + B1（开源前）
 
 全部经逐处读上下文复核后实施（子代理初筛结论已校正）：

@@ -382,7 +382,7 @@ python3 rebuild.py
 
 ### Regression Tests
 
-The project ships **18 jsdom headless regression suites** (no browser needed; they load `build/ReZoom.html` and run assertions automatically) — **455 assertions in total, all passing, 0 failures**:
+The project ships **19 jsdom headless regression suites** (no browser needed; they load `build/ReZoom.html` and run assertions automatically) — **480 assertions in total, all passing, 0 failures**:
 
 | Script | Coverage |
 |--------|----------|
@@ -399,6 +399,7 @@ The project ships **18 jsdom headless regression suites** (no browser needed; th
 | `regress_plan_confirm.js` | Two plan-mode levels + thinking-mode fallback + language follows the original question |
 | `regress_tool_i18n.js` | Tool messages are fully bilingual; switching language mid-execution is blocked |
 | `regress_export_closure.js` | "Apply deletion/truncation" in export truly closes positions; whole-sequence vs viewport range are decoupled |
+| `regress_ws_export.js` | Working-sequence JSON exports in UniProt feature format; custom color / replacement annotations round-trip; malicious color values rejected |
 | `regress_toggle_set.js` | Idempotent set semantics for toggle tools (`enable:true` always on, `enable:false` always off, no argument still toggles) |
 | `regress_primer.js` | Primer-design unit tests: nearest-neighbour Tm, GC%, length–Tm monotonicity |
 | `regress_async_toggle.js` | Toggle tools return Promises (P3), carry prerequisite annotations, and share one schema shape |

@@ -370,7 +370,7 @@ python3 rebuild.py
 
 ### 回归测试
 
-项目提供 **18 套 jsdom 无头回归脚本**（无需浏览器，加载 `build/ReZoom.html` 后自动跑断言），共 **455 条断言全部通过、0 失败**：
+项目提供 **19 套 jsdom 无头回归脚本**（无需浏览器，加载 `build/ReZoom.html` 后自动跑断言），共 **480 条断言全部通过、0 失败**：
 
 | 脚本 | 覆盖 |
 |------|------|
@@ -387,6 +387,7 @@ python3 rebuild.py
 | `regress_plan_confirm.js` | 计划模式两档 + 思考模式降级 + 语言跟随原始提问 |
 | `regress_tool_i18n.js` | 工具 message 全面双语化、AI 执行中禁止切换语言 |
 | `regress_export_closure.js` | 导出「应用缺失/截断」真正闭合 + 整条/视口范围解耦 |
+| `regress_ws_export.js` | 工作序列 JSON 导出为 UniProt 特征形式；自定义颜色/替换标注导出导入往返；恶意 color 防护 |
 | `regress_toggle_set.js` | 开关类工具幂等 set 语义（`enable:true` 恒开 / `enable:false` 恒关 / 无参仍 toggle） |
 | `regress_primer.js` | 引物设计单测：NN 热力学 Tm、GC%、长度–Tm 单调性等 |
 | `regress_async_toggle.js` | 开关工具返回 Promise（P3）+ 前置标注 + 统一 schema |

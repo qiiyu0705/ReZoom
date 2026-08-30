@@ -826,14 +826,17 @@ function saveManualFeatures() {
     for (const p of proteins) {
         for (const f of p.features) {
             if (f.manual) {
-                data.manualFeatures.push({
+                const mf = {
                     accession: p.accession,
                     type: f.type,
                     start: f.start,
                     end: f.end,
                     description: f.description || '',
                     category: f.category,
-                });
+                };
+                // 自定义颜色（严格 hex 才写，与 getFeatureColor 放行规则一致）
+                if (f.color && /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(f.color)) mf.color = f.color;
+                data.manualFeatures.push(mf);
             }
         }
     }
@@ -895,6 +898,10 @@ function loadManualFeatures(content) {
                 category: mf.category || categorizeFeature(mf),
                 manual: true,
             };
+            // 自定义颜色回读（严格 hex 校验，非法值忽略；与 getFeatureColor 放行规则一致）
+            if (typeof mf.color === 'string' && /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(mf.color)) {
+                feature.color = mf.color;
+            }
             const dup = p.features.find(ef => ef.manual &&
                 ef.type === feature.type && ef.start === feature.start && ef.end === feature.end);
             if (!dup) p.features.push(feature);
